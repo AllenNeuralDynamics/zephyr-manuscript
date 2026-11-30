@@ -1,6 +1,6 @@
-// Supplementary Fig. 1: animal and rig as sources of score differences. Build:
+// Supplementary figure: the rig and its camera views. Build:
 // typst compile figures/figs1.typ (from manuscript/).
-// Panels: layout.toml [figs1], all drawn by notebooks/manuscript_figures.py.
+// Panel a: the rig rendering from 3d-vr-foraging (renders/figure/FIG1_overview.svg), the former Fig. 1a.
 
 #import "lib.typ": assemble
 
@@ -9,5 +9,5 @@
 
 #let body = assemble("figs1", files: files)
 
-#set page(width: 89mm + 6mm, height: auto, margin: (left: 4mm, rest: 2mm))
+#set page(width: 183mm + 6mm, height: auto, margin: (left: 4mm, rest: 2mm))
 #body

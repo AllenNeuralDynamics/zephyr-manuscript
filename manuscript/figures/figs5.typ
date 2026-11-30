@@ -1,11 +1,11 @@
-// Supplementary Fig. 5: timing of slow breaths. Build:
+// Supplementary Fig. 5: our network on each camera's video. Build:
 // typst compile figures/figs5.typ (from manuscript/).
 // Panels: layout.toml [figs5], all drawn by notebooks/manuscript_figures.py.
 
 #import "lib.typ": assemble
 
 // Panels that exist as figs5/<name>.svg; the rest are drawn as placeholders.
-#let files = ("a", "b", "c", "d", "e")
+#let files = ("a", "b")
 
 #let body = assemble("figs5", files: files)
 

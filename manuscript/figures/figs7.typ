@@ -1,11 +1,11 @@
-// Supplementary Fig. 7: refining on a different behavioural task. Build:
+// Supplementary Fig. 7: timing of slow breaths. Build:
 // typst compile figures/figs7.typ (from manuscript/).
 // Panels: layout.toml [figs7], all drawn by notebooks/manuscript_figures.py.
 
 #import "lib.typ": assemble
 
 // Panels that exist as figs7/<name>.svg; the rest are drawn as placeholders.
-#let files = ("a",)
+#let files = ("a", "b", "c", "d", "e")
 
 #let body = assemble("figs7", files: files)
 

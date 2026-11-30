@@ -222,7 +222,7 @@ treadmill: thirsty mice traversed a virtual corridor with odor-cued sites and co
 collect a probabilistic reward (#link(<sec:methods>)[Methods]). A site was rewarded if the mouse stopped and received water, unrewarded if it stopped and received none, and skipped if it did not stop.
 Three cameras filmed the animal, the
 face and front cameras through a hot mirror in front of the screen (#fig(<fig:overview>, "a")\;
-@fig:rig), and a thermistor implanted over the nasal epithelium recorded respiration
+@fig:rig-views), and a thermistor implanted over the nasal epithelium recorded respiration
 (#link(<sec:methods>)[Methods]). The task drew a wide range of respiration within each session,
 from breathing at rest to fast sniffing (#fig(<fig:overview>, "b")).
 
@@ -1072,17 +1072,12 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 = Supplementary figures
 
 #figure(
-  fit(figs11),
-  caption: [*The behavioral rig.* A rendering of the rig from the front left, the monitors
-    hidden. The side camera films the animal directly; the face and front cameras film it
-    through the hot mirror in front of the screen, which reflects near-infrared light and
-    transmits the visible light of the screen (#link(<sec:methods>)[Methods]). Lines trace
-    each camera's view of the animal. Odors reach the nose through the tube held by the
-    olfactory-line holder, and the thermistor's lead leaves the head-plate cement.],
-) <fig:rig>
+  fit(figs1),
+  caption: [*The experimental apparatus.* The rig the data were recorded on, and thumbnails of the three available camera views (front, face and side).],
+) <fig:rig-views>
 
 #figure(
-  fit(figs10),
+  fit(figs2),
   caption: [*Selection of the dataset.* *a,* Selection of the recorded sessions. Each step
     removes the sessions that failed a rule, labelled by the first rule they failed (rules
     and thresholds in @tab:qc). *b,* Number of sessions per animal, colored by the number of
@@ -1091,7 +1086,7 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:corpus>
 
 #figure(
-  fit(figs1),
+  fit(figs3),
   caption: [*Scores differ less between rigs than between animals.* Zephyr on the held-out
     animals of the five folds. A unit is an animal on one rig, with its score averaged
     over its clips. Histograms show the absolute difference in inhalation F1 (left) and
@@ -1102,7 +1097,7 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:rigs>
 
 #figure(
-  fit(figs2),
+  fit(figs4),
   caption: [*Zephyr works on 30-Hz video, with slightly lower accuracy.* Zephyr trained
     on every other frame (30 Hz) of each of the five folds, still predicting on the 60-Hz
     grid. *a,* The 30-Hz network minus the 60-Hz network on each test set, in waveform
@@ -1114,7 +1109,7 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:input-rate>
 
 #figure(
-  fit(figs3),
+  fit(figs5),
   caption: [*Zephyr recovers respiration from the side and front cameras.* Zephyr trained on
     each camera's video in #v("cameras.folds") of the cross-validation folds, and scored on
     the recording spans all three cameras share. The held-out animals have
@@ -1128,14 +1123,14 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:cameras>
 
 #figure(
-  fit(figs4),
+  fit(figs6),
   caption: [*Representative frames from the dataset.* First frames of the face, side and front cameras in
     #v("views.sessions") representative sessions, each labelled by its session name, with
     the network's crop box outlined (#link(<sec:methods>)[Methods]).],
 ) <fig:views>
 
 #figure(
-  fit(figs5),
+  fit(figs7),
   caption: [*A fixed tolerance is strictest for slow breathing.* Zephyr on the held-out
     animals of the #v("benchmark.folds") cross-validation folds, by the thermistor's
     respiration rate (bins labelled by their lower edge; 12 is 12–15 Hz). Lines show the
@@ -1150,7 +1145,7 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:slow>
 
 #figure(
-  fit(figs6),
+  fit(figs8),
   caption: [*Spatial and temporal receptive fields.* The face network of each
     cross-validation fold on its held-out animals (#v("saliency.units") animal × rig units),
     and the side and front networks of the first fold on the same recording spans
@@ -1166,7 +1161,7 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:saliency>
 
 #figure(
-  fit(figs7),
+  fit(figs9),
   caption: [*Fine-tuning on a different task costs little on the original dataset.* The network of
     #fig(<fig:general>, "f") after fine-tuning on the dynamic-foraging experiment
     (#fig(<fig:general>, "g–i")), minus the same network before fine-tuning, on the held-out
@@ -1175,7 +1170,7 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:refine>
 
 #figure(
-  fit(figs9),
+  fit(figs10),
   caption: [*Every quality-control measure.* Each measure of @tab:qc-measures over the 30-s
     windows of the sets of #fig(<fig:trust>, "e"), drawn as there. *a,* Measures of the
     respiratory rhythm. *b,* Measures of the inhalation onset output, beside the true inhalation F1.
@@ -1183,7 +1178,7 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
 ) <fig:qc-all>
 
 #figure(
-  fit(figs8),
+  fit(figs11),
   caption: [*Quality control of the sessions without a thermistor on each
     camera.* The #v("application.sessions") sessions of @fig:application, predicted from the
     face, side and front videos by the network trained on all three cameras. Each camera's
