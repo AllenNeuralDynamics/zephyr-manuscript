@@ -1,6 +1,6 @@
-// Supplementary Fig. 2: our network on 30-Hz video. Build:
-// typst compile figures/figs2.typ (from manuscript/).
-// Panels: layout.toml [figs2], all drawn by notebooks/manuscript_figures.py.
+// Supplementary Fig. 2: the corpus selection and split. Build:
+// typst compile figures/figs2.typ (from manuscript/). Panels: layout.toml [figs2], drawn by
+// notebooks/manuscript_figures.py.
 
 #import "lib.typ": assemble
 
@@ -9,5 +9,5 @@
 
 #let body = assemble("figs2", files: files)
 
-#set page(width: 89mm + 6mm, height: auto, margin: (left: 4mm, rest: 2mm))
+#set page(width: 183mm + 6mm, height: auto, margin: (left: 4mm, rest: 2mm))
 #body

@@ -170,7 +170,7 @@ def fig1c(task_aligned):
 @app.cell
 def fig1a():
     # Fig. 1a: one session from the three cameras, each with the crop box its network
-    # reads (picks.FIG1_VIEW_SESSION, one of Supplementary Fig. 4's sessions).
+    # reads (picks.FIG1_VIEW_SESSION, one of Supplementary Fig. 6's sessions).
     fig1a = plots.views_panel(
         *size("fig1", "a"), runs.camera_views(picks.FIG1_VIEW_SESSION)
     )
@@ -268,8 +268,8 @@ def fig2a(dataset, spec):
     # joining it there.
     _steps = corpus_flow.shorten(corpus_flow.flow(dataset, spec)[1:], sets=False)
     _steps[0]["name"] = "recorded"
-    fig2a = corpus_flow.flow_panel(*size("figs10", "a"), _steps)
-    plots.save_panel(fig2a, FIGURES / "figs10" / "a.svg")
+    fig2a = corpus_flow.flow_panel(*size("figs2", "a"), _steps)
+    plots.save_panel(fig2a, FIGURES / "figs2" / "a.svg")
     # recorded, passed the thermistor rules, passed the clip and camera rules, corpus
     v_selection = {
         k: values.count(s["sessions"])
@@ -327,8 +327,8 @@ def fig2b(folds):
 @app.cell
 def fig2c(folds):
     _used = folds[folds["set"].notna()]
-    fig2c = plots.corpus_animals_panel(*size("figs10", "b"), _used)
-    plots.save_panel(fig2c, FIGURES / "figs10" / "b.svg")
+    fig2c = plots.corpus_animals_panel(*size("figs2", "b"), _used)
+    plots.save_panel(fig2c, FIGURES / "figs2" / "b.svg")
     _dates = pd.to_datetime(_used["date"])
     _per = (
         _used.assign(date=_dates)
@@ -629,8 +629,8 @@ def fig3cde(fold_tables, rate_share, test_a):
 
 
 @app.cell
-def figs5(fold_tables, test_a):
-    # Supplementary Fig. 5: why slow breaths score lower. Zephyr's breaths on new
+def figs7(fold_tables, test_a):
+    # Supplementary Fig. 7: why slow breaths score lower. Zephyr's breaths on new
     # animals per rate bin and fold: found within 25 ms, 50 ms and 10% of the breath's
     # cycle; the spread of its lags in ms and as a share of the cycle; breaths found
     # late (beyond 25 ms) against not found. Mean over folds with its interval.
@@ -675,13 +675,13 @@ def figs5(fold_tables, test_a):
     _figs = []
     for _panel, (_m, _label, _scale) in _panels.items():
         _fig = plots.rate_lines_panel(
-            *size("figs5", _panel),
+            *size("figs7", _panel),
             slow_timing[slow_timing["measure"].isin(list(_m))],
             _m,
             _label,
             scale=_scale,
         )
-        plots.save_panel(_fig, FIGURES / "figs5" / f"{_panel}.svg")
+        plots.save_panel(_fig, FIGURES / "figs7" / f"{_panel}.svg")
         _figs.append(_fig)
     # e: inhalations the corpus detector adds, per breath of its labels, when its
     # prominence fraction is lowered from 0.2, on the thermistor of every held-out clip
@@ -694,13 +694,13 @@ def figs5(fold_tables, test_a):
         by=["setting", "bin"],
     ).rename(columns={"setting": "measure"})
     _fig = plots.rate_lines_panel(
-        *size("figs5", "e"),
+        *size("figs7", "e"),
         label_added,
         {v: f"Prominence {v}" for v in _settings.values()},
         "Inhalations added (%)",
         scale=100.0,
     )
-    plots.save_panel(_fig, FIGURES / "figs5" / "e.svg")
+    plots.save_panel(_fig, FIGURES / "figs7" / "e.svg")
     _figs.append(_fig)
     _gain = label_added.set_index(["measure", "bin"])["mean"]
     _at = slow_timing.set_index(["measure", "bin"])["mean"]
@@ -725,7 +725,7 @@ def figs5(fold_tables, test_a):
 
 @app.cell
 def saliency_data():
-    # Supplementary Fig. 6 (the saliency analysis). The face network of each fold on
+    # Supplementary Fig. 8 (the saliency analysis). The face network of each fold on
     # its new animals: for every unit, the clip nearest the unit's median correlation,
     # two 8.5-s windows (analysis.clip_saliency). The side and front networks (fold
     # cv_0) on the same spans, their clips each run's own held-out list.
@@ -734,8 +734,8 @@ def saliency_data():
 
 
 @app.cell
-def figs6(saliency):
-    # Supplementary Fig. 6: a: one new animal of fold cv_0 from each camera, the
+def figs8(saliency):
+    # Supplementary Fig. 8: a: one new animal of fold cv_0 from each camera, the
     # occlusion map in its crop box (a unit whose maps are close to the average on
     # every camera, with a clean side view); b: maps averaged over the units of each
     # camera, over their mean crop; c: how each inhale's gradient spreads over its
@@ -759,22 +759,22 @@ def figs6(saliency):
         else:
             _image, _box = runs.thumbnail(_stem), runs.box(_stem)
         _views[_camera] = (_image, _box, _found["occlusion"][_i])
-    fig_s6a = plots.saliency_frames_panel(*size("figs6", "a"), _views)
-    plots.save_panel(fig_s6a, FIGURES / "figs6" / "a.svg")
+    fig_s8a = plots.saliency_frames_panel(*size("figs8", "a"), _views)
+    plots.save_panel(fig_s8a, FIGURES / "figs8" / "a.svg")
     _kinds = {
         "Occlusion": "occlusion",
         "Gradient": "gradient",
         "Random weights": "random",
     }
-    fig_s6b = plots.saliency_grid_panel(
-        *size("figs6", "b"),
+    fig_s8b = plots.saliency_grid_panel(
+        *size("figs8", "b"),
         {c: np.nanmean(f["crop"], axis=0) for c, f in saliency.items()},
         {
             k: {c: np.nanmean(f[key], axis=0) for c, f in saliency.items()}
             for k, key in _kinds.items()
         },
     )
-    plots.save_panel(fig_s6b, FIGURES / "figs6" / "b.svg")
+    plots.save_panel(fig_s8b, FIGURES / "figs8" / "b.svg")
     _profiles, _within = {}, {}
     for _camera, _found in saliency.items():
         _long = pd.DataFrame(
@@ -789,8 +789,8 @@ def figs6(saliency):
         _near = _per_fold[_per_fold["offset_s"].abs() <= 0.1]
         _sum = _near.groupby("fold", as_index=False)["share"].sum().assign(all="all")
         _within[_camera] = analysis.across_folds(_sum, "share", by=["all"]).iloc[0]
-    fig_s6c = plots.attribution_profile_panel(*size("figs6", "c"), _profiles)
-    plots.save_panel(fig_s6c, FIGURES / "figs6" / "c.svg")
+    fig_s8c = plots.attribution_profile_panel(*size("figs8", "c"), _profiles)
+    plots.save_panel(fig_s8c, FIGURES / "figs8" / "c.svg")
     _face = _within["Face camera"]
     v_saliency = {
         "units": values.count(len(saliency["Face camera"]["unit"])),
@@ -807,13 +807,13 @@ def figs6(saliency):
             if c != "Face camera"
         },
     }
-    mo.vstack([fig_s6a, fig_s6b, fig_s6c, mo.md(f"{v_saliency}")])
+    mo.vstack([fig_s8a, fig_s8b, fig_s8c, mo.md(f"{v_saliency}")])
     return (v_saliency,)
 
 
 @app.cell
-def figs7(with_unit):
-    # Supplementary Fig. 7: the all-camera network on a different behavioural task (dynamic
+def figs9(with_unit):
+    # Supplementary Fig. 9: the all-camera network on a different behavioural task (dynamic
     # foraging, zephyr-df-dataset), scored on each left-out animal before and after it
     # was refined on the other two (one run per animal, pooled). a: the experiment's two
     # views of a left-out animal with their crops; b: a few seconds of one of its clips
@@ -843,10 +843,10 @@ def figs7(with_unit):
         .assign(metric=m, camera=lambda d: d["camera"].map(_cameras))
         for m in _metrics
     )
-    fig_s7c = plots.before_after_panel(
+    fig_s9c = plots.before_after_panel(
         *size("fig4", "i"), _table, _metrics, list(_cameras.values())
     )
-    plots.save_panel(fig_s7c, FIGURES / "fig4" / "i.svg")
+    plots.save_panel(fig_s9c, FIGURES / "fig4" / "i.svg")
 
     # d: the VR test sets, every camera, after minus before per unit (paired
     # bootstrap); the animal from the corpus's session metadata.
@@ -885,13 +885,13 @@ def figs7(with_unit):
         "test_a": "A: new animals",
         "test_b": "B: new sessions",
     }
-    fig_s7d = plots.cost_panel(
-        *size("figs7", "a"),
+    fig_s9d = plots.cost_panel(
+        *size("figs9", "a"),
         refine_cost.assign(set=refine_cost["set"].map(_set_names)),
         _metrics,
         list(_set_names.values()),
     )
-    plots.save_panel(fig_s7d, FIGURES / "figs7" / "a.svg")
+    plots.save_panel(fig_s9d, FIGURES / "figs9" / "a.svg")
 
     # a, b: the session whose refined correlation, averaged over both cameras, is
     # nearest the median of the held-out animal's sessions; its first span.
@@ -914,10 +914,10 @@ def figs7(with_unit):
             # 12 s around the clip's middle, in s from its start
             "start": round(float(_times[_n // 2] - _times[0]) - 6.0),
         }
-    fig_s7a = plots.views_panel(*size("fig4", "g"), _views)
-    plots.save_panel(fig_s7a, FIGURES / "fig4" / "g.svg")
-    fig_s7b = plots.refined_traces_panel(*size("fig4", "h"), _rows)
-    plots.save_panel(fig_s7b, FIGURES / "fig4" / "h.svg")
+    fig_s9a = plots.views_panel(*size("fig4", "g"), _views)
+    plots.save_panel(fig_s9a, FIGURES / "fig4" / "g.svg")
+    fig_s9b = plots.refined_traces_panel(*size("fig4", "h"), _rows)
+    plots.save_panel(fig_s9b, FIGURES / "fig4" / "h.svg")
 
     _cam = _df.groupby("camera")[_metrics].mean()
     _bef = _before.groupby("camera")[_metrics].mean()
@@ -956,8 +956,8 @@ def figs7(with_unit):
     }
     mo.vstack(
         [
-            mo.hstack([fig_s7a, fig_s7b]),
-            mo.hstack([fig_s7c, fig_s7d]),
+            mo.hstack([fig_s9a, fig_s9b]),
+            mo.hstack([fig_s9c, fig_s9d]),
             mo.md(f"{v_refine}"),
             mo.ui.table(refine_cost.round(4), selection=None),
         ]
@@ -1167,8 +1167,8 @@ def fig7(qc_windows):
 
 
 @app.cell
-def figs8(qc_windows):
-    # Supplementary Fig. 8: the sessions without a thermistor from every camera: each
+def figs11(qc_windows):
+    # Supplementary Fig. 11: the sessions without a thermistor from every camera: each
     # camera's quality-control scores over 30-s windows, beside sets where the network
     # works and known failures.
     _cams = [q for q in runs.RESULTS.quality.set if q.role in ("application", "camera")]
@@ -1194,17 +1194,17 @@ def figs8(qc_windows):
         ("Noise 32", "null"),
     ]
     _colours = {q.camera: style.CAMERAS[q.camera] for q in _cams}
-    fig_s8a = plots.quality_sets_panel(
-        *size("figs8", "a"), _windows, _rows, truth=None, colours=_colours
+    fig_s11a = plots.quality_sets_panel(
+        *size("figs11", "a"), _windows, _rows, truth=None, colours=_colours
     )
-    plots.save_panel(fig_s8a, FIGURES / "figs8" / "a.svg")
-    fig_s8a
+    plots.save_panel(fig_s11a, FIGURES / "figs11" / "a.svg")
+    fig_s11a
     return
 
 
 @app.cell
-def figs9(qc_windows):
-    # Supplementary Fig. 9: every measure a quality-control report holds, over the
+def figs10(qc_windows):
+    # Supplementary Fig. 10: every measure a quality-control report holds, over the
     # 30-s windows of the sets of Fig. 6e (rhythm measures in a, onset-head measures
     # in b, with the true inhale F1).
     from zephyr.quality_control.metrics import MEASURES as _MEASURES
@@ -1217,15 +1217,15 @@ def figs9(qc_windows):
         f: {k: label for k, (fam, label, _) in _MEASURES.items() if fam == f}
         for f in ("rhythm", "head")
     }
-    fig_s9a = plots.quality_sets_panel(
-        *size("figs9", "a"), qc_windows, _rows, truth=None, measures=_family["rhythm"]
+    fig_s10a = plots.quality_sets_panel(
+        *size("figs10", "a"), qc_windows, _rows, truth=None, measures=_family["rhythm"]
     )
-    plots.save_panel(fig_s9a, FIGURES / "figs9" / "a.svg")
-    fig_s9b = plots.quality_sets_panel(
-        *size("figs9", "b"), qc_windows, _rows, measures=_family["head"]
+    plots.save_panel(fig_s10a, FIGURES / "figs10" / "a.svg")
+    fig_s10b = plots.quality_sets_panel(
+        *size("figs10", "b"), qc_windows, _rows, measures=_family["head"]
     )
-    plots.save_panel(fig_s9b, FIGURES / "figs9" / "b.svg")
-    mo.vstack([fig_s9a, fig_s9b])
+    plots.save_panel(fig_s10b, FIGURES / "figs10" / "b.svg")
+    mo.vstack([fig_s10a, fig_s10b])
     return
 
 
@@ -2009,30 +2009,30 @@ def supplementary_tables(folds):
 
 
 @app.cell
-def figs1(by_fold, test_a):
-    # Supplementary Fig. 1: why the unit is an animal on one rig. Our network on new
+def figs3(by_fold, test_a):
+    # Supplementary Fig. 3: why the unit is an animal on one rig. Our network on new
     # animals (every fold's test A, each animal new once): how far apart two units
     # score when they share the animal but not the rig, and when they share the rig
     # but not the animal, with intervals from resampling animals.
     _a = by_fold[(by_fold["set"] == test_a) & (by_fold["method"] == runs.REFERENCE)]
     _pairs = {m: analysis.rig_animal_pairs(_a, m) for m in ("inhale", "correlation")}
     _summaries = {m: analysis.rig_animal_bootstrap(p) for m, p in _pairs.items()}
-    figs1a = plots.rig_animal_panel(
-        *size("figs1", "a"),
+    figs3a = plots.rig_animal_panel(
+        *size("figs3", "a"),
         {m: (_pairs[m], _summaries[m]) for m in _pairs},
         runs.REFERENCE,
     )
-    plots.save_panel(figs1a, FIGURES / "figs1" / "a.svg")
+    plots.save_panel(figs3a, FIGURES / "figs3" / "a.svg")
     rig_animal = pd.concat(
         [v.assign(metric=k) for k, v in _summaries.items()], ignore_index=True
     )
-    mo.vstack([figs1a, mo.ui.table(rig_animal.round(4), selection=None)])
+    mo.vstack([figs3a, mo.ui.table(rig_animal.round(4), selection=None)])
     return (rig_animal,)
 
 
 @app.cell
-def figs2(by_fold, rate_share, test_a, with_unit):
-    # Supplementary Fig. 2: our network fed 30-Hz video (every other frame), still
+def figs4(by_fold, rate_share, test_a, with_unit):
+    # Supplementary Fig. 4: our network fed 30-Hz video (every other frame), still
     # predicting on the 60-Hz grid, against the same network on 60-Hz video, on every
     # fold. a: the difference per test set, paired by fold; b: inhale F1 on new animals
     # by breathing rate (each fold's breaths pooled, then over folds).
@@ -2057,10 +2057,10 @@ def figs2(by_fold, rate_share, test_a, with_unit):
         )
     input_rate_folds = pd.concat(_folds, ignore_index=True)
     input_rate = pd.concat(_summaries, ignore_index=True)
-    figs2a = plots.fold_difference_panel(
-        *size("figs2", "a"), input_rate_folds, input_rate, _name, runs.REFERENCE
+    figs4a = plots.fold_difference_panel(
+        *size("figs4", "a"), input_rate_folds, input_rate, _name, runs.REFERENCE
     )
-    plots.save_panel(figs2a, FIGURES / "figs2" / "a.svg")
+    plots.save_panel(figs4a, FIGURES / "figs4" / "a.svg")
     _tables = {"breaths": [], "false_positives": []}
     for _n in (runs.REFERENCE, _name):
         for _f in runs.RESULTS.cross_validation.folds:
@@ -2081,18 +2081,18 @@ def figs2(by_fold, rate_share, test_a, with_unit):
         on=["method", "bin"],
     )
     _breaths = pd.concat(_tables["breaths"], ignore_index=True)
-    figs2b = plots.rate_band_panel(
-        *size("figs2", "b"),
+    figs4b = plots.rate_band_panel(
+        *size("figs4", "b"),
         input_rate_by_rate,
         [runs.REFERENCE, _name],
         rate_share(_breaths[_breaths["method"] == runs.REFERENCE]),
         ylim=(0.8, 1.0),
     )
-    plots.save_panel(figs2b, FIGURES / "figs2" / "b.svg")
+    plots.save_panel(figs4b, FIGURES / "figs4" / "b.svg")
     mo.vstack(
         [
-            figs2a,
-            figs2b,
+            figs4a,
+            figs4b,
             mo.ui.table(input_rate.round(4), selection=None),
             mo.ui.table(input_rate_by_rate.round(3), selection=None),
         ]
@@ -2101,8 +2101,8 @@ def figs2(by_fold, rate_share, test_a, with_unit):
 
 
 @app.cell
-def figs3(rate_share, test_a, with_unit):
-    # Supplementary Fig. 3 and Table S5: our network trained on each camera's video, on
+def figs5(rate_share, test_a, with_unit):
+    # Supplementary Fig. 5 and Table S5: our network trained on each camera's video, on
     # the cross-validation folds every camera has so far, scored on the recording spans
     # every camera has, all against the same thermistor events (the face clips').
     _runs = {
@@ -2220,8 +2220,8 @@ def figs3(rate_share, test_a, with_unit):
         "units": values.count(_pooled["unit"].nunique()),
     }
     # a: each new-animal unit, ranked by the face camera, as Fig. 4b.
-    figs3a = plots.animals_panel(
-        *size("figs3", "a"),
+    figs5a = plots.animals_panel(
+        *size("figs5", "a"),
         camera_clips,
         _cameras,
         "inhale",
@@ -2229,7 +2229,7 @@ def figs3(rate_share, test_a, with_unit):
         unit="unit",
         unit_label="Animal × rig",
     )
-    plots.save_panel(figs3a, FIGURES / "figs3" / "a.svg")
+    plots.save_panel(figs5a, FIGURES / "figs5" / "a.svg")
     # b: inhale F1 on new animals by breathing rate, over the shared spans.
     _tables = {k: [] for k in ("breaths", "false_positives", "windows")}
     for _camera, _run in _runs.items():
@@ -2251,13 +2251,13 @@ def figs3(rate_share, test_a, with_unit):
         .reset_index(),
         on=["method", "bin"],
     )
-    figs3b = plots.rate_band_panel(
+    figs5b = plots.rate_band_panel(
         *size("fig4", "e"),
         camera_by_rate,
         _cameras,
         legend=False,  # colours as in Fig. 3d
     )
-    plots.save_panel(figs3b, FIGURES / "fig4" / "e.svg")
+    plots.save_panel(figs5b, FIGURES / "fig4" / "e.svg")
     # Fig. 5c: inhale F1 by rate, as Fig. 3c, of each camera's network (solid) and of
     # the network trained on all three cameras (dashed) on that camera's clips, over the
     # same shared spans of new animals.
@@ -2318,10 +2318,10 @@ def figs3(rate_share, test_a, with_unit):
         .pivot_table(index=["fold", "span"], columns="method", values="inhale")
         .reset_index()
     )
-    figs3c = plots.paired_scatter_panel(
-        *size("figs3", "b"), _wide, _cameras[0], _cameras[1:], "inhale"
+    figs5c = plots.paired_scatter_panel(
+        *size("figs5", "b"), _wide, _cameras[0], _cameras[1:], "inhale"
     )
-    plots.save_panel(figs3c, FIGURES / "figs3" / "b.svg")
+    plots.save_panel(figs5c, FIGURES / "figs5" / "b.svg")
     # Table S5: per set and camera, every score over units (mean, 95% bootstrap
     # interval), with the breathing-rate MAE of 10-s windows (breaths per minute).
     _w = _tables["windows"]
@@ -2381,7 +2381,7 @@ def figs3(rate_share, test_a, with_unit):
     }
     mo.vstack(
         [
-            mo.hstack([figs3a, figs3b, figs3c]),
+            mo.hstack([figs5a, figs5b, figs5c]),
             mo.ui.table(cameras_table, selection=None),
             mo.md(f"{v_cameras}"),
             fig5c,
@@ -2393,18 +2393,18 @@ def figs3(rate_share, test_a, with_unit):
 
 
 @app.cell
-def figs4():
-    # Supplementary Fig. 4: what the three cameras see, in a representative subset of
+def figs6():
+    # Supplementary Fig. 6: what the three cameras see, in a representative subset of
     # sessions (picks.VIEW_SESSIONS), its three cameras side by side with the crop box
     # each network reads (the corpus analysis): face, the corpus's thumbnail and clip
     # list; side and front, the first frame of the clip their clip lists' boxes are on.
     _sessions = [
         {"label": _s, "views": runs.camera_views(_s)} for _s in picks.VIEW_SESSIONS
     ]
-    figs4a = plots.camera_views_panel(LAYOUT["figs4"]["width_mm"], _sessions)
-    plots.save_panel(figs4a, FIGURES / "figs4" / "a.svg")
+    figs6a = plots.camera_views_panel(LAYOUT["figs6"]["width_mm"], _sessions)
+    plots.save_panel(figs6a, FIGURES / "figs6" / "a.svg")
     v_views = {"sessions": values.count(len(_sessions))}
-    figs4a
+    figs6a
     return (v_views,)
 
 

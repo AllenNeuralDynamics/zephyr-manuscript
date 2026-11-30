@@ -228,175 +228,130 @@ what = "Every session: respiration rate and velocity around odor onset per kind 
 
 # Supplementary figures.
 
-[figs1]
+[figs3]
 width_mm = 89
 gap_mm = 4
 rows = [["a"]]
 
-[figs1.panels.a]
+[figs3.panels.a]
 kind = "data"
 width_mm = 89
 height_mm = 38
 what = "Our network on new animals: score difference between two rigs of one animal and between two animals on one rig (inhale F1, correlation), mean and bootstrap interval"
 
-[figs2]
+[figs4]
 width_mm = 89
 gap_mm = 4
 rows = [["a"], ["b"]]
 
-[figs2.panels.a]
+[figs4.panels.a]
 kind = "data"
 width_mm = 89
 height_mm = 32
 what = "Our network on 30-Hz video minus on 60-Hz video, per test set (correlation, inhale F1, exhale F1): each fold's difference and their mean with a 95% t-interval"
 
-[figs2.panels.b]
+[figs4.panels.b]
 kind = "data"
 width_mm = 89
 height_mm = 45
 what = "Inhale F1 on new animals by breathing rate, 30-Hz and 60-Hz input, mean over folds with 95% interval, over the share of breaths in each bin"
 
-[figs3]
+[figs5]
 width_mm = 183
 gap_mm = 4
 rows = [["a", "b"]]
 
-[figs3.panels.a]
+[figs5.panels.a]
 kind = "data"
 width_mm = 62
 height_mm = 55
 what = "Inhale F1 of each new-animal unit for each camera, ranked by the face camera"
 
-[figs3.panels.b]
+[figs5.panels.b]
 kind = "data"
 width_mm = 51
 height_mm = 55
 what = "Inhale F1 of every new-animal clip: side and front cameras against the face camera"
 
-[figs4]
+[figs6]
 width_mm = 183
 gap_mm = 4
 rows = [["a"]]
 
-[figs4.panels.a]
+[figs6.panels.a]
 kind = "data"
 width_mm = 183
 height_mm = 212.5
 what = "A representative subset of sessions: each session's face, side and front camera frames side by side, with each network's crop box"
 
-[figs5]
+[figs7]
 width_mm = 183
 gap_mm = 4
 rows = [["a", "b", "c"], ["d", "e"]]
 
-[figs5.panels.a]
+[figs7.panels.a]
 kind = "data"
 width_mm = 59
 height_mm = 42
 what = "Share of breaths found within 25 ms, 50 ms and 10% of the cycle, by breathing rate"
 
-[figs5.panels.b]
+[figs7.panels.b]
 kind = "data"
 width_mm = 58
 height_mm = 42
 what = "Spread (IQR) of Zephyr's inhalation timing in ms, by breathing rate"
 
-[figs5.panels.c]
+[figs7.panels.c]
 kind = "data"
 width_mm = 58
 height_mm = 42
 what = "Spread (IQR) of Zephyr's inhalation timing as a share of the cycle, by breathing rate"
 
-[figs5.panels.d]
+[figs7.panels.d]
 kind = "data"
 width_mm = 89
 height_mm = 42
 what = "Breaths found 25-100 ms off against not found, by breathing rate"
 
-[figs5.panels.e]
+[figs7.panels.e]
 kind = "data"
 width_mm = 90
 height_mm = 42
 what = "Inhalations the thermistor detector adds per labelled breath when its prominence fraction is lowered from 0.2 to 0.1 or 0.05, by breathing rate"
 
-[figs6]
+[figs8]
 width_mm = 183
 gap_mm = 4
 rows = [["a"], ["b", "c"]]
 
-[figs6.panels.a]
+[figs8.panels.a]
 kind = "data"
 width_mm = 183
 height_mm = 48
 what = "The animal of Fig. 1e from the face, side and front cameras, each frame with the occlusion map inside its network's crop box"
 
-[figs6.panels.b]
+[figs8.panels.b]
 kind = "data"
 width_mm = 95
 height_mm = 95
 what = "Occlusion, gradient and random-weights maps averaged over each camera's new-animal units, over their mean crop (cameras across, maps down)"
 
-[figs6.panels.c]
+[figs8.panels.c]
 kind = "data"
 width_mm = 84
 height_mm = 60
 what = "Share of each inhalation's gradient per frame against the frame's time from the inhalation, one line per camera"
 
-[figs7]
+[figs9]
 width_mm = 183
 gap_mm = 4
 rows = [["a"]]
 
-[figs7.panels.a]
+[figs9.panels.a]
 kind = "data"
 width_mm = 89
 height_mm = 50
 what = "Corpus test sets: after minus before refining, correlation and inhale F1, mean over animal x rig units with 95% interval"
-
-[figs8]
-width_mm = 183
-gap_mm = 4
-rows = [["a"]]
-
-[figs8.panels.a]
-kind = "data"
-width_mm = 183
-height_mm = 40
-what = "Sessions without a thermistor seen by each camera: quality-control scores over 30-s windows, beside sets where the network works and known failures"
-
-[figs9]
-width_mm = 183
-gap_mm = 4
-rows = [["a"], ["b"]]
-
-[figs9.panels.a]
-kind = "data"
-width_mm = 183
-height_mm = 34
-what = "Every rhythm measure of quality control over 30-s windows: validation, sets where the network works, and known failures"
-
-[figs9.panels.b]
-kind = "data"
-width_mm = 183
-height_mm = 34
-what = "Every onset-head measure of quality control over the same windows, beside true inhale F1"
-
-[figs10]
-width_mm = 183
-gap_mm = 4
-rows = [["a", "b"]]
-
-[figs10.panels.a]
-kind = "data"
-width_mm = 120
-height_mm = 92
-what = "Selection: every recorded session to the sets, each loss with its reason"
-
-[figs10.panels.b]
-kind = "data"
-width_mm = 59
-height_mm = 60
-what = "The split: animals by date, sessions coloured by set"
 
 [figs11]
 width_mm = 183
@@ -404,7 +359,52 @@ gap_mm = 4
 rows = [["a"]]
 
 [figs11.panels.a]
+kind = "data"
+width_mm = 183
+height_mm = 40
+what = "Sessions without a thermistor seen by each camera: quality-control scores over 30-s windows, beside sets where the network works and known failures"
+
+[figs10]
+width_mm = 183
+gap_mm = 4
+rows = [["a"], ["b"]]
+
+[figs10.panels.a]
+kind = "data"
+width_mm = 183
+height_mm = 34
+what = "Every rhythm measure of quality control over 30-s windows: validation, sets where the network works, and known failures"
+
+[figs10.panels.b]
+kind = "data"
+width_mm = 183
+height_mm = 34
+what = "Every onset-head measure of quality control over the same windows, beside true inhale F1"
+
+[figs2]
+width_mm = 183
+gap_mm = 4
+rows = [["a", "b"]]
+
+[figs2.panels.a]
+kind = "data"
+width_mm = 120
+height_mm = 92
+what = "Selection: every recorded session to the sets, each loss with its reason"
+
+[figs2.panels.b]
+kind = "data"
+width_mm = 59
+height_mm = 60
+what = "The split: animals by date, sessions coloured by set"
+
+[figs1]
+width_mm = 183
+gap_mm = 4
+rows = [["a"]]
+
+[figs1.panels.a]
 kind = "schematic"
 width_mm = 183
-height_mm = 122
-what = "The behavioral rig (3d-vr-foraging, tools/frontleft.py): the three cameras, the hot mirror, the odor tube and the thermistor lead, with the light path of each camera"
+height_mm = 80
+what = "Rig rendering: head-fixed mouse on the wheel, front, face and side cameras enlarged beside it, odor line (3d-vr-foraging FIG1_overview.svg)"

@@ -1,6 +1,6 @@
-// Supplementary Fig. 10: the corpus selection and split. Build:
-// typst compile figures/figs10.typ (from manuscript/). Panels: layout.toml [figs10], drawn by
-// notebooks/manuscript_figures.py.
+// Supplementary Fig. 10: every quality-control measure. Build:
+// typst compile figures/figs10.typ (from manuscript/).
+// Panels: layout.toml [figs10], all drawn by notebooks/manuscript_figures.py.
 
 #import "lib.typ": assemble
 

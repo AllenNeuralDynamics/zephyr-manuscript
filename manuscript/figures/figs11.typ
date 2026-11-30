@@ -1,6 +1,6 @@
-// Supplementary Fig. 11: the behavioral rig. Build:
+// Supplementary Fig. 11: sessions without a thermistor from every camera. Build:
 // typst compile figures/figs11.typ (from manuscript/).
-// Panel a: rendered in Blender (3d-vr-foraging, tools/frontleft.py) and labelled by hand.
+// Panels: layout.toml [figs11], all drawn by notebooks/manuscript_figures.py.
 
 #import "lib.typ": assemble
 
