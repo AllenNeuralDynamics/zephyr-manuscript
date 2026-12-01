@@ -1,0 +1,16 @@
+# Cross-view transfer (exploratory): every paper camera network scored on the side camera's held-out animals (test_a),
+# without training. One computation for all folds (inference only).
+#   uv run launch.py <this folder>/views-on-side.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/views-on-side.toml"
+seeds = [
+    17,
+]
+
+[[run]]
+name = "views-on-side"
+args = [
+    "--num-workers=4",
+    "--evaluate-only",
+]
