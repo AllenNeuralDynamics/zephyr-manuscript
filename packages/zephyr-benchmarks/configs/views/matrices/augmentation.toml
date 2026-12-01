@@ -1,0 +1,117 @@
+# Augmentation sweep (exploratory): the face network of cv_0 trained with the paper's
+# settings and stopping, one augmentation change per run on top of the paper's
+# augmentation (aug-base: none), one computation each. Needs zephyr with the new knobs.
+# Then aug-on-side.toml and aug-on-front.toml score each run on the other cameras.
+#   uv run launch.py <this folder>/augmentation.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/aug-face.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "aug-base"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[[run]]
+name = "aug-scale50"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+scale = 0.5
+
+[[run]]
+name = "aug-perspective15"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+perspective = 0.15
+
+[[run]]
+name = "aug-resample60"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+resample = 0.6
+
+[[run]]
+name = "aug-geometry"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+rotation = 20.0
+scale = 0.3
+shear = 10.0
+aspect = 0.2
+perspective = 0.08
+shift_px = 8
+
+[[run]]
+name = "aug-all"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+rotation = 20.0
+scale = 0.3
+shear = 10.0
+aspect = 0.2
+perspective = 0.08
+shift_px = 8
+resample = 0.5
+blur = 1.0
+illumination = 0.2
+brightness = 0.25
+contrast = 0.3
+noise = 4.0
