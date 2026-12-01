@@ -25,6 +25,7 @@
 #import "figures/figs9.typ": body as figs9
 #import "figures/figs10.typ": body as figs10
 #import "figures/figs11.typ": body as figs11
+#import "figures/figs12.typ": body as figs12
 
 // A figure assembled at its printed width (183 mm), scaled to the text width.
 #let fit(body) = layout(size => scale(reflow: true, size.width / 189mm * 100%, body))
@@ -1121,6 +1122,22 @@ batch, steps per epoch and learning rate are in @tab:nets #note[confirm how the 
     against the face camera. The dotted line marks equality, and the legend gives the share
     of clips that scored higher than with the face camera.],
 ) <fig:cameras>
+
+#figure(
+  fit(figs12),
+  caption: [*Networks transfer between the face and front cameras, not to the side camera
+    or the dynamic-foraging rig.* Each camera network of @fig:cameras and the network
+    trained on all three cameras (rows), each fold's own, scored without further training
+    on each camera's held-out animals (columns; #v("transfer.clips") clips of each camera
+    from #v("transfer.units") units, on the recording spans all three cameras share) and on
+    the dynamic-foraging sessions, side and bottom views (#v("transfer.df_sessions")
+    sessions of #v("transfer.df_animals") animals, the same in every fold). Each camera is
+    read from its own feature cache: the face camera and the dynamic-foraging views at
+    360 × 270, the side and front cameras at 720 × 540, as in training. Cells give the mean over the
+    #v("transfer.folds") folds with its 95% bootstrap interval over folds; outlined cells
+    are networks scored on their own camera. *a,* Inhalation F1. *b,* Waveform
+    correlation.],
+) <fig:transfer>
 
 #figure(
   fit(figs6),
