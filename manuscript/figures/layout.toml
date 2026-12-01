@@ -408,3 +408,20 @@ kind = "schematic"
 width_mm = 183
 height_mm = 80
 what = "Rig rendering: head-fixed mouse on the wheel, front, face and side cameras enlarged beside it, odor line (3d-vr-foraging FIG1_overview.svg)"
+
+[figs12]
+width_mm = 183
+gap_mm = 4
+rows = [["a", "b"]]
+
+[figs12.panels.a]
+kind = "data"
+width_mm = 89.5
+height_mm = 58
+what = "Cross-view transfer: inhalation F1 of each camera network (rows) on each camera's held-out animals and the dynamic-foraging views (columns), mean over folds with its 95% interval"
+
+[figs12.panels.b]
+kind = "data"
+width_mm = 89.5
+height_mm = 58
+what = "As a, waveform correlation"

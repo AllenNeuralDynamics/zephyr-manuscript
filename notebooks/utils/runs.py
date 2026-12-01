@@ -407,6 +407,58 @@ def cv_scores(level: str = "per_recording", variants: bool = False) -> pd.DataFr
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
+VIEW_NETWORKS = {
+    "face": "Face camera",
+    "side": "Side camera",
+    "front": "Front camera",
+    "all-cameras": "All cameras",
+}
+"""The paper's camera networks scored across cameras (``configs/views``): their fold
+prefix in the ``views-on-<camera>`` runs, and their label."""
+VIEW_CAMERAS = {
+    "FaceCamera": "Face camera",
+    "SideCamera": "Side camera",
+    "FrontCamera": "Front camera",
+    "side_camera_right": "DF side view",
+    "bottom_camera": "DF bottom view",
+}
+"""A clip's camera (the end of its stem), as the cross-view figure names it."""
+VIEW_SEED = "seed-17"
+
+
+def view_scores() -> pd.DataFrame:
+    """Per-clip scores of every camera network of the paper (each fold's own
+    ``best.pt``, not trained again) on every camera's held-out animals and on the
+    dynamic-foraging sessions: the ``views-on-<camera>`` runs of
+    ``configs/views/make_views.py``, scored on Code Ocean with ``--evaluate-only``.
+    Columns: ``network`` and ``camera`` (labels), ``fold``, ``span``, ``subject``,
+    ``unit`` (an animal on one rig), the scores, and ``inhale`` (the onset head's F1).
+    A run not synced yet is left out."""
+    corpus = pd.read_parquet(dataset_raw("folds.parquet"))
+    df = pd.read_parquet(MOUNTS["/data/zephyr-df-dataset"] / "raw" / "folds.parquet")
+    meta = pd.concat([corpus, df])[["session_id", "subject_id", "rig"]]
+    subject = dict(zip(meta["session_id"], meta["subject_id"], strict=True))
+    rig = dict(zip(meta["session_id"], meta["rig"], strict=True))
+    frames = []
+    for path in sorted(
+        LOCAL_RUNS.glob(f"views-on-*/*-cv_*/{VIEW_SEED}/evaluation.json")
+    ):
+        prefix, fold = path.parents[1].name.rsplit("-", 1)
+        clips = pd.DataFrame(json.loads(path.read_text())["clips"])
+        frames.append(clips.assign(network=VIEW_NETWORKS[prefix], fold=fold))
+    if not frames:
+        return pd.DataFrame()
+    out = pd.concat(frames, ignore_index=True)
+    stem = out["clip_id"].str.split("/").str[-1]
+    out["span"] = stem.str.extract(r"^(.*_span\d+)_", expand=False)
+    out["camera"] = stem.str.split(r"_span\d+_", regex=True).str[-1].map(VIEW_CAMERAS)
+    session = out["recording"].str.split("#").str[-1]
+    out["subject"] = session.map(subject)
+    out["unit"] = out["subject"].astype(str) + "@" + session.map(rig)
+    out["inhale"] = out["head_inhale_f1"].astype(float)
+    return out
+
+
 def _tag(name: str) -> str:
     """What run *name*'s analysis files are named by: its run, fold and variant (never
     its label, which a manifest may point at another run)."""

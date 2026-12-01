@@ -2244,3 +2244,73 @@ def window_examples_panel(
         if i >= n - cols:
             p.set_xlabel("Time in the window (s)" if shots else "Time (s)")
     return fig
+
+
+def _minus(x: float) -> str:
+    """*x* to two decimals with a true minus sign (−0.14, not -0.14)."""
+    return f"{x + 0.0:.2f}".replace("-0.00", "0.00").replace("-", "−")
+
+
+def transfer_panel(
+    width_mm: float,
+    height_mm: float,
+    summary: pd.DataFrame,
+    networks: Sequence[str],
+    cameras: Sequence[str],
+    title: str,
+    cmap: str,
+    limits: tuple[float, float],
+) -> Figure:
+    """Each network (rows) scored on each camera (columns): a cell coloured by the mean
+    over folds, with the mean and its 95% interval written in it (*summary*:
+    ``network``, ``camera``, ``mean``, ``low``, ``high``). A network on its own camera
+    is outlined; a gap separates the dynamic-foraging cameras (names starting "DF")."""
+    fig, ax = style.panel(width_mm, height_mm, [["grid"]])
+    a = ax["grid"]
+    d = summary.set_index(["network", "camera"])
+    gap = 0.25
+    xs = [i + (gap if c.startswith("DF") else 0.0) for i, c in enumerate(cameras)]
+    norm = mpl.colors.Normalize(*limits)
+    colours = mpl.colormaps[cmap]
+    for r, network in enumerate(networks):
+        for x, camera in zip(xs, cameras, strict=True):
+            if (network, camera) not in d.index:
+                continue
+            cell = d.loc[(network, camera)]
+            fill = colours(norm(cell["mean"]))
+            own = camera == network
+            a.add_patch(
+                Rectangle(
+                    (x - 0.48, r - 0.48),
+                    0.96,
+                    0.96,
+                    facecolor=fill,
+                    edgecolor="black" if own else "none",
+                    lw=0.8,
+                )
+            )
+            light = np.dot(mpl.colors.to_rgb(fill), [0.299, 0.587, 0.114]) < 0.5
+            a.text(
+                x,
+                r,
+                f"{_minus(cell['mean'])}\n[{_minus(cell['low'])}, {_minus(cell['high'])}]",
+                ha="center",
+                va="center",
+                fontsize=5,
+                linespacing=1.3,
+                color="white" if light else "black",
+            )
+    a.set_xlim(-0.55, xs[-1] + 0.55)
+    a.set_ylim(len(networks) - 0.45, -0.55)
+    a.set_xticks(xs, [c.removesuffix(" camera").removesuffix(" view") for c in cameras])
+    a.set_yticks(range(len(networks)), [n.removesuffix(" camera") for n in networks])
+    a.tick_params(length=0)
+    a.xaxis.set_ticks_position("top")
+    a.xaxis.set_label_position("top")
+    a.set_xlabel("Scored on")
+    a.set_ylabel("Trained on")
+    a.set_title(title, fontsize=7, pad=2, y=-0.12)
+    a.grid(False)
+    for side in a.spines.values():
+        side.set_visible(False)
+    return fig

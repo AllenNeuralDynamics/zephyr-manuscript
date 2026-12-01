@@ -314,5 +314,15 @@ f1_12 = "0.73"
 f1_25 = "0.96"
 f1_50 = "0.99"
 
+[transfer]
+clips = "1,018"
+df_animals = "3"
+df_max = "0.11"
+df_sessions = "13"
+face_on_front = "0.70"
+folds = "5"
+front_on_face = "0.86"
+units = "106"
+
 [views]
 sessions = "16"

@@ -2409,6 +2409,67 @@ def figs6():
 
 
 @app.cell
+def figs12():
+    # Supplementary Fig. 12: cross-view transfer. Each camera network of the paper (each
+    # fold's own best.pt, not trained again) scored on every camera's held-out animals,
+    # on the recording spans all three cameras have in that fold, and on the
+    # dynamic-foraging sessions (both views; the same three animals in every fold).
+    # Scores averaged over a unit's clips, then over a fold's units, then the mean over
+    # folds with its 95% bootstrap interval over folds (Methods, Statistics).
+    _scores = runs.view_scores()
+    _networks = list(runs.VIEW_NETWORKS.values())
+    _cameras = list(runs.VIEW_CAMERAS.values())
+    _held = _scores[_scores["group"] == "test_a"]
+    _shared = _held.groupby(["network", "fold", "span"])["camera"].transform("nunique")
+    _held = _held[_shared == 3]
+    _df = _scores[_scores["group"] == "df"]
+    _table = pd.concat([_held, _df], ignore_index=True)
+    _by = ["network", "camera"]
+    transfer = {
+        m: analysis.across_folds(analysis.per_fold(_table, m, by=_by), "value", by=_by)
+        for m in ("inhale", "correlation")
+    }
+    for _panel, _m, _title, _cmap, _limits in (
+        ("a", "inhale", "Inhalation F1", "Blues", (0.0, 1.0)),
+        ("b", "correlation", "Waveform correlation", "RdBu", (-1.0, 1.0)),
+    ):
+        plots.save_panel(
+            plots.transfer_panel(
+                *size("figs12", _panel),
+                transfer[_m],
+                _networks,
+                _cameras,
+                _title,
+                _cmap,
+                _limits,
+            ),
+            FIGURES / "figs12" / f"{_panel}.svg",
+        )
+    _f1 = transfer["inhale"].set_index(_by)["mean"]
+    _one = _held[_held["network"] == _networks[0]]
+    v_transfer = {
+        "folds": values.count(_table["fold"].nunique()),
+        "units": values.count(_one["unit"].nunique()),
+        "clips": values.count(len(_one) // 3),
+        "df_animals": values.count(_df["subject"].nunique()),
+        "df_sessions": values.count(_df["recording"].nunique()),
+        "face_on_front": values.num(_f1.loc[("Face camera", "Front camera")]),
+        "front_on_face": values.num(_f1.loc[("Front camera", "Face camera")]),
+        "df_max": values.num(_f1.xs("DF side view", level="camera").max()),
+    }
+    mo.vstack(
+        [
+            mo.ui.table(
+                pd.concat(t.assign(metric=m) for m, t in transfer.items()).round(3),
+                selection=None,
+            ),
+            mo.md(f"{v_transfer}"),
+        ]
+    )
+    return (v_transfer,)
+
+
+@app.cell
 def manuscript_values(
     v_cameras,
     v_clips,
@@ -2429,6 +2490,7 @@ def manuscript_values(
     v_refine,
     v_saliency,
     v_slow,
+    v_transfer,
     v_views,
 ):
     # Every number the text cites, as printed, for main.typ (#v("section.key")).
@@ -2460,6 +2522,7 @@ def manuscript_values(
         "refine": v_refine,
         "saliency": v_saliency,
         "slow": v_slow,
+        "transfer": v_transfer,
         "views": v_views,
     }
     values.write(
