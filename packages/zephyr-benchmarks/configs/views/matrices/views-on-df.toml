@@ -1,0 +1,20 @@
+# Cross-view transfer (exploratory): every paper camera network scored on the dynamic-foraging sessions (3 animals, side and bottom),
+# without training. One computation for all folds (inference only).
+#   uv run launch.py <this folder>/views-on-df.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/views-on-df.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "views-on-df"
+args = [
+    "--num-workers=4",
+    "--evaluate-only",
+    "--stage=auto",
+]
