@@ -10,6 +10,8 @@ scoring are shared, as are the transformers of :mod:`.transformer_nets`; having 
 head (only zephyr has one), they return zero onset logits. :func:`build_model` builds any.
 """
 
+import inspect
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -274,7 +276,8 @@ class PhysNetBreathing(nn.Module):
 
 ARCHS = ("zephyr", "tscan", "physnet", *transformer_nets.CORES)
 ARCH_OPTIONS = {
-    "zephyr": {"signal_pool", "onset_input", "temporal_kernel"},
+    # every option zephyr records in arch_kwargs (train._zephyr_kwargs): its own signature
+    "zephyr": set(inspect.signature(BreathingNet).parameters) - {"dropout"},
     "tscan": {"img_size"},
     "physnet": set(),
     **{arch: set() for arch in transformer_nets.CORES},
@@ -292,9 +295,9 @@ def build_model(
 ) -> nn.Module:
     """Construct any supported network.  *mean*/*std* are the gray statistics.
 
-    *arch_kwargs* are architecture options (TS-CAN: ``img_size``, zephyr:
-    ``signal_pool``, ``onset_input``) that a checkpoint records so it can be rebuilt; the other
-    networks take none.
+    *arch_kwargs* are architecture options (TS-CAN: ``img_size``, zephyr: any of
+    :class:`~zephyr.model.BreathingNet`'s options) that a checkpoint records so it can be
+    rebuilt; the other networks take none.
     """
     if arch not in ARCHS:
         raise ValueError(f"unknown arch {arch!r}; choose from {ARCHS}")

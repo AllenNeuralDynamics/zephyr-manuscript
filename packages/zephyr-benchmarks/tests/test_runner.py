@@ -48,6 +48,31 @@ class ConfigTests(unittest.TestCase):
                 BenchmarkTrainParams(arch=arch, w_onset=0.0, w_phase=0.5)
         BenchmarkTrainParams(arch="zephyr", w_phase=0.5)
 
+    def test_every_zephyr_option_a_checkpoint_records_rebuilds(self):
+        params = BenchmarkTrainParams(
+            temporal_kernel=3, w_phase=0.5, spatial_pool="avgmax", center_input=True
+        )
+        kwargs = ZEPHYR.kwargs(params)
+        self.assertEqual(
+            set(kwargs),
+            {"temporal_kernel", "phase_head", "spatial_pool", "center_input"},
+        )
+        model = ZEPHYR.build(params, 0.0, 1.0, **kwargs)
+        state = {
+            "model": model.state_dict(),
+            "mean": 0.0,
+            "std": 1.0,
+            "arch": "zephyr",
+            "arch_kwargs": kwargs,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "best.pt"
+            torch.save(state, path)
+            loaded, *_ = load_checkpoint(path, torch.device("cpu"))
+        self.assertEqual(loaded.encoder.spatial_pool, "avgmax")
+        self.assertTrue(loaded.center_input)
+        self.assertIsNotNone(loaded.temporal.phase_head)
+
     def test_signal_pool_is_zephyr_only(self):
         with self.assertRaisesRegex(ValueError, "are zephyr options"):
             BenchmarkTrainParams(arch="physnet", w_onset=0.0, signal_pool=2)
