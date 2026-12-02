@@ -4212,8 +4212,8 @@ wheels = [
 
 [[package]]
 name = "zephyr"
-version = "0.5.4.dev8+gc1bed5b16"
-source = { git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=c1bed5b16a73430693fdad3dcd147b2a17556952#c1bed5b16a73430693fdad3dcd147b2a17556952" }
+version = "0.5.4.dev9+g809736121"
+source = { git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=80973612154cc5f7d7fede5637cb86fabc495685#80973612154cc5f7d7fede5637cb86fabc495685" }
 dependencies = [
     { name = "matplotlib" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'extra-17-zephyr-benchmarks-cpu' and extra == 'extra-17-zephyr-benchmarks-gpu') or (extra == 'extra-6-zephyr-cpu' and extra == 'extra-6-zephyr-gpu')" },
@@ -4263,9 +4263,9 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.0" },
     { name = "scipy", specifier = ">=1.11" },
-    { name = "zephyr", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=c1bed5b16a73430693fdad3dcd147b2a17556952" },
-    { name = "zephyr", extras = ["cpu"], marker = "extra == 'cpu'", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=c1bed5b16a73430693fdad3dcd147b2a17556952" },
-    { name = "zephyr", extras = ["gpu"], marker = "extra == 'gpu'", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=c1bed5b16a73430693fdad3dcd147b2a17556952" },
+    { name = "zephyr", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=80973612154cc5f7d7fede5637cb86fabc495685" },
+    { name = "zephyr", extras = ["cpu"], marker = "extra == 'cpu'", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=80973612154cc5f7d7fede5637cb86fabc495685" },
+    { name = "zephyr", extras = ["gpu"], marker = "extra == 'gpu'", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=80973612154cc5f7d7fede5637cb86fabc495685" },
 ]
 provides-extras = ["cpu", "gpu"]
 
@@ -4303,6 +4303,6 @@ requires-dist = [
     { name = "tomlkit", specifier = ">=0.13" },
     { name = "transformers", marker = "extra == 'rois'", specifier = ">=4.45" },
     { name = "universal-pathlib", specifier = ">=0.2.6" },
-    { name = "zephyr", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=c1bed5b16a73430693fdad3dcd147b2a17556952" },
+    { name = "zephyr", git = "https://github.com/AllenNeuralDynamics/zephyr?subdirectory=packages%2Fzephyr&rev=80973612154cc5f7d7fede5637cb86fabc495685" },
 ]
 provides-extras = ["rois"]

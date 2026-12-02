@@ -110,7 +110,7 @@ ARCH3 = {
     "arch-diff-perspective15": {"input_diff": True, "augmentation": {"perspective": 0.15}},
     "arch-orbit": {"orbit_pool": True, "widths": [16, 32, 48, 64]},
 }
-"""Architecture wave 3 (zephyr c1bed5b+): the embedding standardized over the window
+"""Architecture wave 3 (zephyr 8097361+): the embedding standardized over the window
 before the TCN, frame differences as input (each alone and with the sweep's perspective
 warp), and the embedding averaged over the crop's 8 rotations and mirrorings (half-width
 encoder, as it runs 8 times); baselines aug-base and aug-perspective15."""
@@ -422,7 +422,7 @@ def arch3() -> None:
         [
             "Architecture wave 3 (exploratory): the face network of cv_0 as the sweep's aug-base",
             "with embed_norm, input_diff (each alone and with perspective 0.15) or orbit_pool;",
-            "one computation each. Needs zephyr c1bed5b. Then arch3-on-side.toml and",
+            "one computation each. Needs zephyr 8097361. Then arch3-on-side.toml and",
             "arch3-on-front.toml score them on the other cameras.",
             "  uv run launch.py <this folder>/architecture-3.toml [--smoke] [--submit]",
         ],

@@ -16,7 +16,7 @@ members = ["packages/*"]
 [tool.uv.sources]
 zephyr-benchmarks = { workspace = true }
 zephyr-dataset = { workspace = true }
-zephyr = { git = "https://github.com/AllenNeuralDynamics/zephyr", rev = "c1bed5b16a73430693fdad3dcd147b2a17556952", subdirectory = "packages/zephyr" }
+zephyr = { git = "https://github.com/AllenNeuralDynamics/zephyr", rev = "80973612154cc5f7d7fede5637cb86fabc495685", subdirectory = "packages/zephyr" }
 
 [dependency-groups]
 dev = ["ruff>=0.14", "pytest>=8.0", "marimo>=0.14"]
