@@ -1,7 +1,7 @@
 # Augmentation sweep, second wave (exploratory): as augmentation.toml (face, cv_0),
-# the perspective warp at 0.25 and 0.35 and perspective 0.15 with resample 0.6; one
-# computation each. Then aug2-on-side.toml and aug2-on-front.toml score them on the
-# other cameras (results under aug-on-side/ and aug-on-front/, beside the first wave's).
+# the perspective warp at 0.25 and 0.3 (its maximum) and perspective 0.15 with
+# resample 0.6; one computation each. Then aug2-on-side.toml and aug2-on-front.toml
+# score them on the other cameras.
 #   uv run launch.py <this folder>/augmentation-2.toml [--smoke] [--submit]
 # Written by make_views.py (never edit by hand).
 
@@ -29,7 +29,7 @@ patience = 12
 perspective = 0.25
 
 [[run]]
-name = "aug-perspective35"
+name = "aug-perspective30"
 args = [
     "--num-workers=4",
     "--stage=auto",
@@ -41,7 +41,7 @@ min_epochs = 40
 patience = 12
 
 [run.train_params.augmentation]
-perspective = 0.35
+perspective = 0.3
 
 [[run]]
 name = "aug-perspective15-resample60"

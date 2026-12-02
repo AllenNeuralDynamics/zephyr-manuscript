@@ -103,11 +103,12 @@ aug-perspective15."""
 REPLICATE = ["aug-base", "aug-perspective15"]
 REPLICAS = {"rep-seed23": ("cv_0", 23), "rep-cv_1": ("cv_1", 17)}
 """aug-perspective15's front gain checked with its baseline on a second seed of cv_0 and on
-fold cv_1; same run names, so they land beside the sweep's (seed-23/, face-cv_1/)."""
+fold cv_1. The seed-23 runs keep the sweep's names (they land in its folders, seed-23/);
+the cv_1 runs are named <run>-cv_1, since a run name holds one experiment TOML."""
 
 SWEEP2 = {
     "aug-perspective25": {"perspective": 0.25},
-    "aug-perspective35": {"perspective": 0.35},
+    "aug-perspective30": {"perspective": 0.3},
     "aug-perspective15-resample60": {"perspective": 0.15, "resample": 0.6},
 }
 """Augmentation sweep, second wave: the perspective warp pushed further, and with the
@@ -295,12 +296,10 @@ def on_cameras(
     runs: list[str],
     fold: str = "cv_0",
     seed: int = SEED,
-    run_name: str | None = None,
 ) -> None:
     """<prefix>-on-side / -front: every run of matrices/*source* (face, *fold*, *seed*)
     scored as it is on that camera's held-out animals of *fold*, without training. The
-    matrix's run is named <run_name>-on-<camera> (default: the file's name), which is
-    where its results land."""
+    matrix's run is named after the file, which is where its results land."""
     for camera in ("side", "front"):
         name = f"{prefix}-on-{camera}"
         data = scoring(name, camera, {r: r for r in runs}, [fold], test_a, seed)
@@ -326,7 +325,7 @@ def on_cameras(
                 "seeds": [seed],
                 "run": [
                     {
-                        "name": f"{run_name}-on-{camera}" if run_name else name,
+                        "name": name,
                         "args": ["--num-workers=4", "--evaluate-only"],
                     }
                 ],
@@ -407,16 +406,17 @@ def replicate() -> None:
                 ],
                 face_experiment(fold, seed),
             )
+        names = {r: r if fold == "cv_0" else f"{r}-{fold}" for r in REPLICATE}
         runs = [
             {
-                "name": name,
+                "name": names[r],
                 "args": ["--num-workers=4", "--stage=auto"],
                 "train_params": {
                     **PAPER_STOPPING,
-                    **({"augmentation": SWEEP[name]} if SWEEP[name] else {}),
+                    **({"augmentation": SWEEP[r]} if SWEEP[r] else {}),
                 },
             }
-            for name in REPLICATE
+            for r in REPLICATE
         ]
         write(
             HERE / "matrices" / f"{tag}.toml",
@@ -434,9 +434,7 @@ def replicate() -> None:
             },
         )
         print(f"{tag}: {len(runs)} runs")
-        on_cameras(
-            tag, "Replication", f"{tag}.toml", REPLICATE, fold, seed, run_name="aug"
-        )
+        on_cameras(tag, "Replication", f"{tag}.toml", list(names.values()), fold, seed)
 
 
 def sweep2() -> None:
@@ -452,9 +450,9 @@ def sweep2() -> None:
         HERE / "matrices" / "augmentation-2.toml",
         [
             "Augmentation sweep, second wave (exploratory): as augmentation.toml (face, cv_0),",
-            "the perspective warp at 0.25 and 0.35 and perspective 0.15 with resample 0.6; one",
-            "computation each. Then aug2-on-side.toml and aug2-on-front.toml score them on the",
-            "other cameras (results under aug-on-side/ and aug-on-front/, beside the first wave's).",
+            "the perspective warp at 0.25 and 0.3 (its maximum) and perspective 0.15 with",
+            "resample 0.6; one computation each. Then aug2-on-side.toml and aug2-on-front.toml",
+            "score them on the other cameras.",
             "  uv run launch.py <this folder>/augmentation-2.toml [--smoke] [--submit]",
         ],
         {
@@ -466,11 +464,7 @@ def sweep2() -> None:
     )
     print(f"augmentation-2: {len(runs)} runs")
     on_cameras(
-        "aug2",
-        "Augmentation sweep, second wave",
-        "augmentation-2.toml",
-        list(SWEEP2),
-        run_name="aug",
+        "aug2", "Augmentation sweep, second wave", "augmentation-2.toml", list(SWEEP2)
     )
 
 

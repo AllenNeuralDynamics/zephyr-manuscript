@@ -523,8 +523,8 @@ noise = 2.0
 flip = 0.0
 
 [[fold]]
-name = "aug-perspective35-cv_0"
-init_from = "/scratch/zephyr-train/init/aug-perspective35/face-cv_0/seed-17/best.pt"
+name = "aug-perspective30-cv_0"
+init_from = "/scratch/zephyr-train/init/aug-perspective30/face-cv_0/seed-17/best.pt"
 
 [[fold.train]]
 clips = "../../manuscript/clips/clips-side-720.toml"

@@ -9,7 +9,7 @@ seeds = [
 ]
 
 [[run]]
-name = "aug-on-front"
+name = "rep-cv_1-on-front"
 args = [
     "--num-workers=4",
     "--evaluate-only",

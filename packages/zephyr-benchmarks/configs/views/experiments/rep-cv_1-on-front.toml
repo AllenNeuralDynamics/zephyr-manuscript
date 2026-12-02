@@ -14,8 +14,8 @@ num_workers = 8
 output_dir = "/results/rep-cv_1-on-front"
 
 [[fold]]
-name = "aug-base-cv_1"
-init_from = "/scratch/zephyr-train/init/aug-base/face-cv_1/seed-17/best.pt"
+name = "aug-base-cv_1-cv_1"
+init_from = "/scratch/zephyr-train/init/aug-base-cv_1/face-cv_1/seed-17/best.pt"
 
 [[fold.train]]
 clips = "../../manuscript/clips/clips-front-720.toml"
@@ -497,8 +497,8 @@ noise = 2.0
 flip = 0.0
 
 [[fold]]
-name = "aug-perspective15-cv_1"
-init_from = "/scratch/zephyr-train/init/aug-perspective15/face-cv_1/seed-17/best.pt"
+name = "aug-perspective15-cv_1-cv_1"
+init_from = "/scratch/zephyr-train/init/aug-perspective15-cv_1/face-cv_1/seed-17/best.pt"
 
 [[fold.train]]
 clips = "../../manuscript/clips/clips-front-720.toml"

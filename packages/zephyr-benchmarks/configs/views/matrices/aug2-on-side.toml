@@ -9,7 +9,7 @@ seeds = [
 ]
 
 [[run]]
-name = "aug-on-side"
+name = "aug2-on-side"
 args = [
     "--num-workers=4",
     "--evaluate-only",
