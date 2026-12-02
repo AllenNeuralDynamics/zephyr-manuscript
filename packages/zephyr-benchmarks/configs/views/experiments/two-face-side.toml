@@ -11,7 +11,7 @@ features_dir = "/data/zephyr-cache/features-360x270-box96x96-60hz"
 device = "cuda"
 amp = "bf16"
 num_workers = 8
-output_dir = "/results/two-face+side"
+output_dir = "/results/two-face-side"
 
 [[fold]]
 name = "cv_0"

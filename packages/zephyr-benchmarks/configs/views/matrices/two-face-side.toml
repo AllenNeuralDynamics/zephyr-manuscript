@@ -1,9 +1,9 @@
 # Two-camera training (exploratory): the all-cameras network of cv_0 on the
-# face and front cameras only, with the paper's matrix settings; one computation.
-#   uv run launch.py <this folder>/two-face+front.toml [--smoke] [--submit]
+# face and side cameras only, with the paper's matrix settings; one computation.
+#   uv run launch.py <this folder>/two-face-side.toml [--smoke] [--submit]
 # Written by make_views.py (never edit by hand).
 
-experiment = "views/experiments/two-face+front.toml"
+experiment = "views/experiments/two-face-side.toml"
 seeds = [
     17,
 ]
@@ -12,7 +12,7 @@ data_asset = [
 ]
 
 [[run]]
-name = "two-face+front"
+name = "two-face-side"
 args = [
     "--num-workers=4",
     "--stage=auto",

@@ -114,7 +114,7 @@ SWEEP2 = {
 first wave's other gain (resample 0.6). Same experiment and stopping as the first."""
 
 CAMERA_FILES = {"face": "FaceCamera", "side": "SideCamera", "front": "FrontCamera"}
-HELD_OUT = {"two-face+front": ("face", "front"), "two-face+side": ("face", "side")}
+HELD_OUT = {"two-face-front": ("face", "front"), "two-face-side": ("face", "side")}
 """Two-camera training: the paper's all-cameras network of cv_0 trained on the labels of two
 cameras only (the paper's all-cameras clip list, filtered), scored on every camera's held-out
 animals, so the third is a camera it never saw, and on the dynamic-foraging sessions."""
