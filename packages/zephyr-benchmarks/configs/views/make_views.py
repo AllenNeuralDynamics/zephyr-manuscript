@@ -100,6 +100,21 @@ BOTTLENECK = {
 (zephyr f31df18+), alone and with the sweep's perspective warp; baselines aug-base and
 aug-perspective15."""
 
+ARCH3 = {
+    "arch-embnorm": {"embed_norm": True},
+    "arch-embnorm-perspective15": {
+        "embed_norm": True,
+        "augmentation": {"perspective": 0.15},
+    },
+    "arch-diff": {"input_diff": True},
+    "arch-diff-perspective15": {"input_diff": True, "augmentation": {"perspective": 0.15}},
+    "arch-orbit": {"orbit_pool": True, "widths": [16, 32, 48, 64]},
+}
+"""Architecture wave 3 (zephyr c1bed5b+): the embedding standardized over the window
+before the TCN, frame differences as input (each alone and with the sweep's perspective
+warp), and the embedding averaged over the crop's 8 rotations and mirrorings (half-width
+encoder, as it runs 8 times); baselines aug-base and aug-perspective15."""
+
 REPLICATE = ["aug-base", "aug-perspective15"]
 REPLICAS = {"rep-seed23": ("cv_0", 23), "rep-cv_1": ("cv_1", 17)}
 """aug-perspective15's front gain checked with its baseline on a second seed of cv_0 and on
@@ -393,6 +408,35 @@ def bottleneck() -> None:
     on_cameras("bottleneck", "Architecture wave 2", "bottleneck.toml", list(BOTTLENECK))
 
 
+def arch3() -> None:
+    runs = [
+        {
+            "name": name,
+            "args": ["--num-workers=4", "--stage=auto"],
+            "train_params": {**PAPER_STOPPING, **change},
+        }
+        for name, change in ARCH3.items()
+    ]
+    write(
+        HERE / "matrices" / "architecture-3.toml",
+        [
+            "Architecture wave 3 (exploratory): the face network of cv_0 as the sweep's aug-base",
+            "with embed_norm, input_diff (each alone and with perspective 0.15) or orbit_pool;",
+            "one computation each. Needs zephyr c1bed5b. Then arch3-on-side.toml and",
+            "arch3-on-front.toml score them on the other cameras.",
+            "  uv run launch.py <this folder>/architecture-3.toml [--smoke] [--submit]",
+        ],
+        {
+            "experiment": "views/experiments/aug-face.toml",
+            "seeds": [SEED],
+            "data_asset": [{"id": DF_ASSET, "mount": "zephyr-df-dataset"}],
+            "run": runs,
+        },
+    )
+    print(f"architecture-3: {len(runs)} runs")
+    on_cameras("arch3", "Architecture wave 3", "architecture-3.toml", list(ARCH3))
+
+
 def replicate() -> None:
     for tag, (fold, seed) in REPLICAS.items():
         experiment = "aug-face" if fold == "cv_0" else f"aug-face-{fold}"
@@ -555,6 +599,7 @@ def main() -> None:
     sweep()
     architecture()
     bottleneck()
+    arch3()
     replicate()
     sweep2()
     two_cameras()

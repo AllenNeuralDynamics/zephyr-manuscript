@@ -1,0 +1,91 @@
+# Architecture wave 3 (exploratory): the face network of cv_0 as the sweep's aug-base
+# with embed_norm, input_diff (each alone and with perspective 0.15) or orbit_pool;
+# one computation each. Needs zephyr c1bed5b. Then arch3-on-side.toml and
+# arch3-on-front.toml score them on the other cameras.
+#   uv run launch.py <this folder>/architecture-3.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/aug-face.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "arch-embnorm"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+embed_norm = true
+
+[[run]]
+name = "arch-embnorm-perspective15"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+embed_norm = true
+
+[run.train_params.augmentation]
+perspective = 0.15
+
+[[run]]
+name = "arch-diff"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+input_diff = true
+
+[[run]]
+name = "arch-diff-perspective15"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+input_diff = true
+
+[run.train_params.augmentation]
+perspective = 0.15
+
+[[run]]
+name = "arch-orbit"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+orbit_pool = true
+widths = [
+    16,
+    32,
+    48,
+    64,
+]
