@@ -14,7 +14,7 @@ num_workers = 8
 output_dir = "/results/two-face-front"
 
 [[fold]]
-name = "cv_0"
+name = "two-face-front-cv_0"
 
 [[fold.train]]
 clips = "../clips/clips-face+front.toml"

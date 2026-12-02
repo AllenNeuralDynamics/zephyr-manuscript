@@ -512,7 +512,9 @@ def two_cameras() -> None:
             f"test_a-{c}": {"clips": path, "groups": [g for g in groups if g in has]}
             for c, (path, has) in lists.items()
         } | {"df": {"clips": DF_CLIPS}}
-        fold["name"] = "cv_0"
+        fold["name"] = (
+            f"{name}-cv_0"  # not "cv_0": its test sets are not the paper split's
+        )
         data = {k: source[k] for k in TOP}
         data["seeds"] = [SEED]
         data["output_dir"] = f"/results/{name}"
