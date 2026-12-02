@@ -105,6 +105,20 @@ REPLICAS = {"rep-seed23": ("cv_0", 23), "rep-cv_1": ("cv_1", 17)}
 """aug-perspective15's front gain checked with its baseline on a second seed of cv_0 and on
 fold cv_1; same run names, so they land beside the sweep's (seed-23/, face-cv_1/)."""
 
+SWEEP2 = {
+    "aug-perspective25": {"perspective": 0.25},
+    "aug-perspective35": {"perspective": 0.35},
+    "aug-perspective15-resample60": {"perspective": 0.15, "resample": 0.6},
+}
+"""Augmentation sweep, second wave: the perspective warp pushed further, and with the
+first wave's other gain (resample 0.6). Same experiment and stopping as the first."""
+
+CAMERA_FILES = {"face": "FaceCamera", "side": "SideCamera", "front": "FrontCamera"}
+HELD_OUT = {"two-face+front": ("face", "front"), "two-face+side": ("face", "side")}
+"""Two-camera training: the paper's all-cameras network of cv_0 trained on the labels of two
+cameras only (the paper's all-cameras clip list, filtered), scored on every camera's held-out
+animals, so the third is a camera it never saw, and on the dynamic-foraging sessions."""
+
 
 def moved(path: str) -> str:
     """A clip list path of a paper experiment (relative to manuscript/experiments/), as
@@ -425,6 +439,119 @@ def replicate() -> None:
         )
 
 
+def sweep2() -> None:
+    runs = [
+        {
+            "name": name,
+            "args": ["--num-workers=4", "--stage=auto"],
+            "train_params": {**PAPER_STOPPING, "augmentation": change},
+        }
+        for name, change in SWEEP2.items()
+    ]
+    write(
+        HERE / "matrices" / "augmentation-2.toml",
+        [
+            "Augmentation sweep, second wave (exploratory): as augmentation.toml (face, cv_0),",
+            "the perspective warp at 0.25 and 0.35 and perspective 0.15 with resample 0.6; one",
+            "computation each. Then aug2-on-side.toml and aug2-on-front.toml score them on the",
+            "other cameras (results under aug-on-side/ and aug-on-front/, beside the first wave's).",
+            "  uv run launch.py <this folder>/augmentation-2.toml [--smoke] [--submit]",
+        ],
+        {
+            "experiment": "views/experiments/aug-face.toml",
+            "seeds": [SEED],
+            "data_asset": [{"id": DF_ASSET, "mount": "zephyr-df-dataset"}],
+            "run": runs,
+        },
+    )
+    print(f"augmentation-2: {len(runs)} runs")
+    on_cameras(
+        "aug2",
+        "Augmentation sweep, second wave",
+        "augmentation-2.toml",
+        list(SWEEP2),
+        run_name="aug",
+    )
+
+
+def camera_clips(cameras: tuple[str, ...]) -> tuple[str, set[str]]:
+    """views/clips/clips-<cameras>.toml: the paper's all-cameras list with only *cameras*'
+    clips; returns its path as an experiment in views/experiments/ sees it, and its groups
+    (most recordings have every camera, a few do not)."""
+    with (PAPER / "clips" / "clips-all.toml").open("rb") as handle:
+        source = tomllib.load(handle)
+    suffixes = tuple(f"_{CAMERA_FILES[c]}.mp4" for c in cameras)
+    data = {k: v for k, v in source.items() if k != "clip"}
+    data["clip"] = [c for c in source["clip"] if c["video"].endswith(suffixes)]
+    name = f"clips-{'+'.join(cameras)}.toml"
+    (HERE / "clips").mkdir(exist_ok=True)
+    write(
+        HERE / "clips" / name,
+        [
+            f"manuscript/clips/clips-all.toml with only the {', '.join(cameras)} cameras' clips",
+            f"({len(data['clip'])} clips), for the two-camera trainings.",
+        ],
+        data,
+    )
+    return f"../clips/{name}", {c["group"] for c in data["clip"]}
+
+
+def two_cameras() -> None:
+    source = paper("all-cameras")
+    lists = {c: camera_clips((c,)) for c in CAMERAS}
+    runs = []
+    for name, cameras in HELD_OUT.items():
+        fold = relocate(next(f for f in source["fold"] if f["name"] == "cv_0"))
+        trained, present = camera_clips(cameras)
+        for part in [*fold["train"], fold["val"]]:
+            part["clips"] = trained
+            part["groups"] = [g for g in part["groups"] if g in present]
+        groups = fold["test"]["test_a"]["groups"]
+        # each camera's test set: the test_a recordings that have that camera
+        fold["test"] = {
+            f"test_a-{c}": {"clips": path, "groups": [g for g in groups if g in has]}
+            for c, (path, has) in lists.items()
+        } | {"df": {"clips": DF_CLIPS}}
+        fold["name"] = "cv_0"
+        data = {k: source[k] for k in TOP}
+        data["seeds"] = [SEED]
+        data["output_dir"] = f"/results/{name}"
+        data["fold"] = [fold]
+        write(
+            HERE / "experiments" / f"{name}.toml",
+            [
+                "Two-camera training (exploratory): the paper's all-cameras network of cv_0 (its",
+                f"fold, settings and recipe) trained on the {' and '.join(cameras)} cameras' labels",
+                "only, scored on each camera's held-out animals (test_a-<camera>; the third camera",
+                "is never trained on) and on the dynamic-foraging sessions (df).",
+            ],
+            data,
+        )
+        runs.append((name, cameras))
+    for name, cameras in runs:
+        write(
+            HERE / "matrices" / f"{name}.toml",
+            [
+                "Two-camera training (exploratory): the all-cameras network of cv_0 on the",
+                f"{' and '.join(cameras)} cameras only, with the paper's matrix settings; one computation.",
+                f"  uv run launch.py <this folder>/{name}.toml [--smoke] [--submit]",
+            ],
+            {
+                "experiment": f"views/experiments/{name}.toml",
+                "seeds": [SEED],
+                "data_asset": [{"id": DF_ASSET, "mount": "zephyr-df-dataset"}],
+                "run": [
+                    {
+                        "name": name,
+                        "args": ["--num-workers=4", "--stage=auto"],
+                        "train_params": PAPER_STOPPING,
+                    }
+                ],
+            },
+        )
+        print(f"{name}: trains on {', '.join(cameras)}")
+
+
 def main() -> None:
     (HERE / "experiments").mkdir(exist_ok=True)
     (HERE / "matrices").mkdir(exist_ok=True)
@@ -433,6 +560,8 @@ def main() -> None:
     architecture()
     bottleneck()
     replicate()
+    sweep2()
+    two_cameras()
 
 
 if __name__ == "__main__":

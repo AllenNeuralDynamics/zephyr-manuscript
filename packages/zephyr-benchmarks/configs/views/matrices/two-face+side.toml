@@ -1,0 +1,24 @@
+# Two-camera training (exploratory): the all-cameras network of cv_0 on the
+# face and side cameras only, with the paper's matrix settings; one computation.
+#   uv run launch.py <this folder>/two-face+side.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/two-face+side.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "two-face+side"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12

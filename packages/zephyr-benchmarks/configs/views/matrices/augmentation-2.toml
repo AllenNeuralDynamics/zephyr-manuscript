@@ -1,0 +1,60 @@
+# Augmentation sweep, second wave (exploratory): as augmentation.toml (face, cv_0),
+# the perspective warp at 0.25 and 0.35 and perspective 0.15 with resample 0.6; one
+# computation each. Then aug2-on-side.toml and aug2-on-front.toml score them on the
+# other cameras (results under aug-on-side/ and aug-on-front/, beside the first wave's).
+#   uv run launch.py <this folder>/augmentation-2.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/aug-face.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "aug-perspective25"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+perspective = 0.25
+
+[[run]]
+name = "aug-perspective35"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+perspective = 0.35
+
+[[run]]
+name = "aug-perspective15-resample60"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+perspective = 0.15
+resample = 0.6
