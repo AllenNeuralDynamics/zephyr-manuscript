@@ -1,5 +1,5 @@
 # Augmentation sweep (exploratory): every run of augmentation.toml scored on the front
-# camera's held-out animals of cv_0, without training; after the sweep has finished.
+# camera's held-out animals of cv_0, without training; after those runs have finished.
 #   uv run launch.py <this folder>/aug-on-front.toml [--smoke] [--submit]
 # Written by make_views.py (never edit by hand).
 

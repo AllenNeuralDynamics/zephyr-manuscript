@@ -1,0 +1,67 @@
+# Architecture wave 1 (exploratory): the face network of cv_0 trained as the sweep's
+# aug-base (paper's settings, augmentation and stopping) with one network change per
+# run, one computation each. Needs zephyr with spatial_pool / center_input (53a8d10).
+# Then arch-on-side.toml and arch-on-front.toml score each run on the other cameras.
+#   uv run launch.py <this folder>/architecture.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/aug-face.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "arch-gap"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+spatial_pool = "avg"
+
+[[run]]
+name = "arch-avgmax"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+spatial_pool = "avgmax"
+
+[[run]]
+name = "arch-meansub"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+center_input = true
+
+[[run]]
+name = "arch-gap-meansub"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+spatial_pool = "avg"
+center_input = true

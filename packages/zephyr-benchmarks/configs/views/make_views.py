@@ -22,6 +22,11 @@ scoring the face's held-out animals and sessions and the dynamic-foraging sessio
 aug-on-side / aug-on-front score each run's best.pt on the side and front cameras' held-out
 animals of cv_0 (--evaluate-only, after the sweep has finished).
 
+Architecture wave 1 (aug-face again, matrix architecture.toml): the same face network of
+cv_0 with the paper's augmentation and one network change per run (zephyr's spatial_pool and
+center_input); arch-on-side / arch-on-front score them on the other cameras as above. The
+sweep's aug-base is their baseline.
+
     uv run make_views.py
 """
 
@@ -71,6 +76,15 @@ SWEEP = {
 """Augmentation sweep: each run's changes to the paper's augmentation (aug-base: none).
 The first wave, six runs; candidates for a second: rotation 30, scale 0.3, shear 15,
 aspect 0.3, perspective 0.08, blur 1.5, illumination 0.3 on their own."""
+
+ARCHITECTURE = {
+    "arch-gap": {"spatial_pool": "avg"},
+    "arch-avgmax": {"spatial_pool": "avgmax"},
+    "arch-meansub": {"center_input": True},
+    "arch-gap-meansub": {"spatial_pool": "avg", "center_input": True},
+}
+"""Architecture wave 1: each run's network changes (zephyr 53a8d10+), the paper's
+augmentation (flip stays 0.0, as the experiment sets it); baseline the sweep's aug-base."""
 
 
 def moved(path: str) -> str:
@@ -222,13 +236,19 @@ def sweep() -> None:
         matrix,
     )
     print(f"augmentation: {len(runs)} runs")
+    on_cameras("aug", "Augmentation sweep", "augmentation.toml", list(SWEEP))
+
+
+def on_cameras(prefix: str, what: str, source: str, runs: list[str]) -> None:
+    """<prefix>-on-side / -front: every run of matrices/*source* (face, cv_0) scored as it
+    is on that camera's held-out animals of cv_0, without training."""
     for camera in ("side", "front"):
-        name = f"aug-on-{camera}"
-        data = scoring(name, camera, {r: r for r in SWEEP}, ["cv_0"], test_a)
+        name = f"{prefix}-on-{camera}"
+        data = scoring(name, camera, {r: r for r in runs}, ["cv_0"], test_a)
         write(
             HERE / "experiments" / f"{name}.toml",
             [
-                f"Augmentation sweep (exploratory): each run of matrices/augmentation.toml (face,",
+                f"{what} (exploratory): each run of matrices/{source} (face,",
                 f"cv_0) scored as it is on the {camera} camera's held-out animals of cv_0 (test_a).",
                 f"The folds' train and val are manuscript/experiments/{camera}.toml's cv_0: they only",
                 "fix the preprocessing; nothing trains (train_capsule.py --evaluate-only).",
@@ -238,8 +258,8 @@ def sweep() -> None:
         write(
             HERE / "matrices" / f"{name}.toml",
             [
-                f"Augmentation sweep (exploratory): every run of augmentation.toml scored on the {camera}",
-                "camera's held-out animals of cv_0, without training; after the sweep has finished.",
+                f"{what} (exploratory): every run of {source} scored on the {camera}",
+                "camera's held-out animals of cv_0, without training; after those runs have finished.",
                 f"  uv run launch.py <this folder>/{name}.toml [--smoke] [--submit]",
             ],
             {
@@ -251,11 +271,41 @@ def sweep() -> None:
         print(f"{name}: {len(data['fold'])} folds")
 
 
+def architecture() -> None:
+    runs = [
+        {
+            "name": name,
+            "args": ["--num-workers=4", "--stage=auto"],
+            "train_params": {**PAPER_STOPPING, **change},
+        }
+        for name, change in ARCHITECTURE.items()
+    ]
+    write(
+        HERE / "matrices" / "architecture.toml",
+        [
+            "Architecture wave 1 (exploratory): the face network of cv_0 trained as the sweep's",
+            "aug-base (paper's settings, augmentation and stopping) with one network change per",
+            "run, one computation each. Needs zephyr with spatial_pool / center_input (53a8d10).",
+            "Then arch-on-side.toml and arch-on-front.toml score each run on the other cameras.",
+            "  uv run launch.py <this folder>/architecture.toml [--smoke] [--submit]",
+        ],
+        {
+            "experiment": "views/experiments/aug-face.toml",
+            "seeds": [SEED],
+            "data_asset": [{"id": DF_ASSET, "mount": "zephyr-df-dataset"}],
+            "run": runs,
+        },
+    )
+    print(f"architecture: {len(runs)} runs")
+    on_cameras("arch", "Architecture wave 1", "architecture.toml", list(ARCHITECTURE))
+
+
 def main() -> None:
     (HERE / "experiments").mkdir(exist_ok=True)
     (HERE / "matrices").mkdir(exist_ok=True)
     cross_view()
     sweep()
+    architecture()
 
 
 if __name__ == "__main__":
