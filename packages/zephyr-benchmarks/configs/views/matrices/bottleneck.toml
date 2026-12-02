@@ -1,0 +1,44 @@
+# Architecture wave 2 (exploratory): the face network of cv_0 as the sweep's aug-base
+# with the per-frame embedding narrowed to 16 before the TCN (embed = 16), alone and
+# with perspective 0.15; one computation each. Needs zephyr with embed (f31df18).
+# Then bottleneck-on-side.toml and bottleneck-on-front.toml score them on the other
+# cameras.
+#   uv run launch.py <this folder>/bottleneck.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/aug-face.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "arch-embed16"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+embed = 16
+
+[[run]]
+name = "arch-embed16-perspective15"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+embed = 16
+
+[run.train_params.augmentation]
+perspective = 0.15

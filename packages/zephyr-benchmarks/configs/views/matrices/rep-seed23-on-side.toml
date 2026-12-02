@@ -1,0 +1,16 @@
+# Replication (exploratory): every run of rep-seed23.toml scored on the side
+# camera's held-out animals of cv_0, without training; after those runs have finished.
+#   uv run launch.py <this folder>/rep-seed23-on-side.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/rep-seed23-on-side.toml"
+seeds = [
+    23,
+]
+
+[[run]]
+name = "aug-on-side"
+args = [
+    "--num-workers=4",
+    "--evaluate-only",
+]

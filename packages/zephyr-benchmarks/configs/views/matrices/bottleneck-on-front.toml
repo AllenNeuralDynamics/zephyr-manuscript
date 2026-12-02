@@ -1,0 +1,16 @@
+# Architecture wave 2 (exploratory): every run of bottleneck.toml scored on the front
+# camera's held-out animals of cv_0, without training; after those runs have finished.
+#   uv run launch.py <this folder>/bottleneck-on-front.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/bottleneck-on-front.toml"
+seeds = [
+    17,
+]
+
+[[run]]
+name = "bottleneck-on-front"
+args = [
+    "--num-workers=4",
+    "--evaluate-only",
+]

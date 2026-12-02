@@ -1,0 +1,16 @@
+# Architecture wave 2 (exploratory): every run of bottleneck.toml scored on the side
+# camera's held-out animals of cv_0, without training; after those runs have finished.
+#   uv run launch.py <this folder>/bottleneck-on-side.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/bottleneck-on-side.toml"
+seeds = [
+    17,
+]
+
+[[run]]
+name = "bottleneck-on-side"
+args = [
+    "--num-workers=4",
+    "--evaluate-only",
+]

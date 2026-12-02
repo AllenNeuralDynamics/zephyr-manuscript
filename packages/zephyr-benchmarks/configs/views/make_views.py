@@ -27,6 +27,12 @@ cv_0 with the paper's augmentation and one network change per run (zephyr's spat
 center_input); arch-on-side / arch-on-front score them on the other cameras as above. The
 sweep's aug-base is their baseline.
 
+Architecture wave 2 (matrix bottleneck.toml): the per-frame embedding narrowed to 16
+(zephyr's embed), alone and with perspective 0.15.
+
+Replication (matrices rep-seed23 and rep-cv_1): aug-base and aug-perspective15 again on a
+second seed of cv_0 and on cv_1, scored on side and front as the sweep is.
+
     uv run make_views.py
 """
 
@@ -86,6 +92,19 @@ ARCHITECTURE = {
 """Architecture wave 1: each run's network changes (zephyr 53a8d10+), the paper's
 augmentation (flip stays 0.0, as the experiment sets it); baseline the sweep's aug-base."""
 
+BOTTLENECK = {
+    "arch-embed16": {"embed": 16},
+    "arch-embed16-perspective15": {"embed": 16, "augmentation": {"perspective": 0.15}},
+}
+"""Architecture wave 2: the per-frame embedding narrowed from 128 to 16 before the TCN
+(zephyr f31df18+), alone and with the sweep's perspective warp; baselines aug-base and
+aug-perspective15."""
+
+REPLICATE = ["aug-base", "aug-perspective15"]
+REPLICAS = {"rep-seed23": ("cv_0", 23), "rep-cv_1": ("cv_1", 17)}
+"""aug-perspective15's front gain checked with its baseline on a second seed of cv_0 and on
+fold cv_1; same run names, so they land beside the sweep's (seed-23/, face-cv_1/)."""
+
 
 def moved(path: str) -> str:
     """A clip list path of a paper experiment (relative to manuscript/experiments/), as
@@ -108,13 +127,15 @@ def paper(camera: str) -> dict:
         return tomllib.load(handle)
 
 
-def scoring(name: str, base: str, networks: dict[str, str], folds, tests) -> dict:
+def scoring(
+    name: str, base: str, networks: dict[str, str], folds, tests, seed: int = SEED
+) -> dict:
     """An experiment named *name* scoring each network on *base*'s paper folds *folds*:
     *networks* maps a fold-name prefix to the run whose best.pt it scores; *tests*(paper
     fold) gives the test groups."""
     source = paper(base)
     out = {k: source[k] for k in TOP}
-    out["seeds"] = [SEED]
+    out["seeds"] = [seed]
     out["output_dir"] = f"/results/{name}"
     out["fold"] = []
     for prefix, run in networks.items():
@@ -127,7 +148,11 @@ def scoring(name: str, base: str, networks: dict[str, str], folds, tests) -> dic
                 {
                     "name": f"{prefix}-{fold['name']}",
                     "init_from": INIT.format(
-                        network=run, fold=fold["name"] if run in NETWORKS else f"face-{fold['name']}", seed=SEED
+                        network=run,
+                        fold=fold["name"]
+                        if run in NETWORKS
+                        else f"face-{fold['name']}",
+                        seed=seed,
                     ),
                     **{k: v for k, v in new.items() if k != "name"},
                 }
@@ -187,19 +212,26 @@ def cross_view() -> None:
         print(f"{name}: {len(data['fold'])} folds")
 
 
-def sweep() -> None:
+def face_experiment(fold_name: str, seed: int = SEED) -> dict:
+    """The face network of paper fold *fold_name* as the paper trains it (renamed
+    face-<fold>), scored on test_a, test_b and the dynamic-foraging sessions."""
     source = paper("face")
-    fold = relocate(next(f for f in source["fold"] if f["name"] == "cv_0"))
-    fold["name"] = "face-cv_0"
+    fold = relocate(next(f for f in source["fold"] if f["name"] == fold_name))
+    fold["name"] = f"face-{fold_name}"
     fold["test"] = {
         "test_a": fold["test"]["test_a"],
         "test_b": fold["test"]["test_b"],
         "df": {"clips": DF_CLIPS},
     }
     data = {k: source[k] for k in TOP}
-    data["seeds"] = [SEED]
+    data["seeds"] = [seed]
     data["output_dir"] = "/results/aug-face"
     data["fold"] = [fold]
+    return data
+
+
+def sweep() -> None:
+    data = face_experiment("cv_0")
     write(
         HERE / "experiments" / "aug-face.toml",
         [
@@ -214,7 +246,10 @@ def sweep() -> None:
         {
             "name": name,
             "args": ["--num-workers=4", "--stage=auto"],
-            "train_params": {**PAPER_STOPPING, **({"augmentation": change} if change else {})},
+            "train_params": {
+                **PAPER_STOPPING,
+                **({"augmentation": change} if change else {}),
+            },
         }
         for name, change in SWEEP.items()
     ]
@@ -239,18 +274,28 @@ def sweep() -> None:
     on_cameras("aug", "Augmentation sweep", "augmentation.toml", list(SWEEP))
 
 
-def on_cameras(prefix: str, what: str, source: str, runs: list[str]) -> None:
-    """<prefix>-on-side / -front: every run of matrices/*source* (face, cv_0) scored as it
-    is on that camera's held-out animals of cv_0, without training."""
+def on_cameras(
+    prefix: str,
+    what: str,
+    source: str,
+    runs: list[str],
+    fold: str = "cv_0",
+    seed: int = SEED,
+    run_name: str | None = None,
+) -> None:
+    """<prefix>-on-side / -front: every run of matrices/*source* (face, *fold*, *seed*)
+    scored as it is on that camera's held-out animals of *fold*, without training. The
+    matrix's run is named <run_name>-on-<camera> (default: the file's name), which is
+    where its results land."""
     for camera in ("side", "front"):
         name = f"{prefix}-on-{camera}"
-        data = scoring(name, camera, {r: r for r in runs}, ["cv_0"], test_a)
+        data = scoring(name, camera, {r: r for r in runs}, [fold], test_a, seed)
         write(
             HERE / "experiments" / f"{name}.toml",
             [
                 f"{what} (exploratory): each run of matrices/{source} (face,",
-                f"cv_0) scored as it is on the {camera} camera's held-out animals of cv_0 (test_a).",
-                f"The folds' train and val are manuscript/experiments/{camera}.toml's cv_0: they only",
+                f"{fold}) scored as it is on the {camera} camera's held-out animals of {fold} (test_a).",
+                f"The folds' train and val are manuscript/experiments/{camera}.toml's {fold}: they only",
                 "fix the preprocessing; nothing trains (train_capsule.py --evaluate-only).",
             ],
             data,
@@ -259,13 +304,18 @@ def on_cameras(prefix: str, what: str, source: str, runs: list[str]) -> None:
             HERE / "matrices" / f"{name}.toml",
             [
                 f"{what} (exploratory): every run of {source} scored on the {camera}",
-                "camera's held-out animals of cv_0, without training; after those runs have finished.",
+                f"camera's held-out animals of {fold}, without training; after those runs have finished.",
                 f"  uv run launch.py <this folder>/{name}.toml [--smoke] [--submit]",
             ],
             {
                 "experiment": f"views/experiments/{name}.toml",
-                "seeds": [SEED],
-                "run": [{"name": name, "args": ["--num-workers=4", "--evaluate-only"]}],
+                "seeds": [seed],
+                "run": [
+                    {
+                        "name": f"{run_name}-on-{camera}" if run_name else name,
+                        "args": ["--num-workers=4", "--evaluate-only"],
+                    }
+                ],
             },
         )
         print(f"{name}: {len(data['fold'])} folds")
@@ -300,12 +350,89 @@ def architecture() -> None:
     on_cameras("arch", "Architecture wave 1", "architecture.toml", list(ARCHITECTURE))
 
 
+def bottleneck() -> None:
+    runs = [
+        {
+            "name": name,
+            "args": ["--num-workers=4", "--stage=auto"],
+            "train_params": {**PAPER_STOPPING, **change},
+        }
+        for name, change in BOTTLENECK.items()
+    ]
+    write(
+        HERE / "matrices" / "bottleneck.toml",
+        [
+            "Architecture wave 2 (exploratory): the face network of cv_0 as the sweep's aug-base",
+            "with the per-frame embedding narrowed to 16 before the TCN (embed = 16), alone and",
+            "with perspective 0.15; one computation each. Needs zephyr with embed (f31df18).",
+            "Then bottleneck-on-side.toml and bottleneck-on-front.toml score them on the other",
+            "cameras.",
+            "  uv run launch.py <this folder>/bottleneck.toml [--smoke] [--submit]",
+        ],
+        {
+            "experiment": "views/experiments/aug-face.toml",
+            "seeds": [SEED],
+            "data_asset": [{"id": DF_ASSET, "mount": "zephyr-df-dataset"}],
+            "run": runs,
+        },
+    )
+    print(f"bottleneck: {len(runs)} runs")
+    on_cameras("bottleneck", "Architecture wave 2", "bottleneck.toml", list(BOTTLENECK))
+
+
+def replicate() -> None:
+    for tag, (fold, seed) in REPLICAS.items():
+        experiment = "aug-face" if fold == "cv_0" else f"aug-face-{fold}"
+        if experiment != "aug-face":
+            write(
+                HERE / "experiments" / f"{experiment}.toml",
+                [
+                    f"Replication (exploratory): aug-face.toml on paper fold {fold} (renamed",
+                    f"face-{fold}): the face network as the paper trains it, scored on test_a,",
+                    "test_b and the dynamic-foraging sessions.",
+                ],
+                face_experiment(fold, seed),
+            )
+        runs = [
+            {
+                "name": name,
+                "args": ["--num-workers=4", "--stage=auto"],
+                "train_params": {
+                    **PAPER_STOPPING,
+                    **({"augmentation": SWEEP[name]} if SWEEP[name] else {}),
+                },
+            }
+            for name in REPLICATE
+        ]
+        write(
+            HERE / "matrices" / f"{tag}.toml",
+            [
+                f"Replication (exploratory): {', '.join(REPLICATE)} of the sweep again, on fold",
+                f"{fold} with seed {seed}; one computation each. Then {tag}-on-side.toml and",
+                f"{tag}-on-front.toml score them on the other cameras.",
+                f"  uv run launch.py <this folder>/{tag}.toml [--smoke] [--submit]",
+            ],
+            {
+                "experiment": f"views/experiments/{experiment}.toml",
+                "seeds": [seed],
+                "data_asset": [{"id": DF_ASSET, "mount": "zephyr-df-dataset"}],
+                "run": runs,
+            },
+        )
+        print(f"{tag}: {len(runs)} runs")
+        on_cameras(
+            tag, "Replication", f"{tag}.toml", REPLICATE, fold, seed, run_name="aug"
+        )
+
+
 def main() -> None:
     (HERE / "experiments").mkdir(exist_ok=True)
     (HERE / "matrices").mkdir(exist_ok=True)
     cross_view()
     sweep()
     architecture()
+    bottleneck()
+    replicate()
 
 
 if __name__ == "__main__":

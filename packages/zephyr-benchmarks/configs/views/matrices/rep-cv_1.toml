@@ -1,0 +1,40 @@
+# Replication (exploratory): aug-base, aug-perspective15 of the sweep again, on fold
+# cv_1 with seed 17; one computation each. Then rep-cv_1-on-side.toml and
+# rep-cv_1-on-front.toml score them on the other cameras.
+#   uv run launch.py <this folder>/rep-cv_1.toml [--smoke] [--submit]
+# Written by make_views.py (never edit by hand).
+
+experiment = "views/experiments/aug-face-cv_1.toml"
+seeds = [
+    17,
+]
+data_asset = [
+    { id = "83202e20-159b-4ef1-bb23-ad86d5dafbec", mount = "zephyr-df-dataset" },
+]
+
+[[run]]
+name = "aug-base"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[[run]]
+name = "aug-perspective15"
+args = [
+    "--num-workers=4",
+    "--stage=auto",
+]
+
+[run.train_params]
+epochs = 200
+min_epochs = 40
+patience = 12
+
+[run.train_params.augmentation]
+perspective = 0.15
